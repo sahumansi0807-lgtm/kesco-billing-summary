@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kesco Billing Summary</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6f4;--card:#fff;--tx:#1b1f1b;--mut:#5c665c;--bd:#c9d2c9;--sec:#9bc487;--tot:#d9d9d9;--gt:#ffee00;--gtx:#c00000;--neg:#c00000;--acc:#1f7a3d;--ok:#1f7a3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121512;--card:#1c211c;--tx:#e8ece8;--mut:#9aa59a;--bd:#374037;--sec:#3f6a31;--tot:#2c332c;--gt:#4d4700;--gtx:#ffd0d0;--neg:#ff7b7b;--acc:#4cc27a;--ok:#4cc27a}}
+:root[data-theme="dark"]{--bg:#121512;--card:#1c211c;--tx:#e8ece8;--mut:#9aa59a;--bd:#374037;--sec:#3f6a31;--tot:#2c332c;--gt:#4d4700;--gtx:#ffd0d0;--neg:#ff7b7b;--acc:#4cc27a;--ok:#4cc27a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Arial,Helvetica,sans-serif;padding:16px}
+h1{font-size:20px;margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:14px}
+#drop{max-width:760px;margin:0 auto 10px;border:2px dashed var(--bd);background:var(--card);border-radius:10px;padding:20px;text-align:center;cursor:pointer}
+#drop.over{border-color:var(--acc)}
+#drop b{color:var(--acc)}
+#chips{max-width:760px;margin:0 auto 10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{font-size:12px;padding:3px 9px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--mut)}
+.chip.ok{border-color:var(--ok);color:var(--ok);font-weight:bold}
+#st{text-align:center;font-size:13px;color:var(--mut);margin:8px 0;min-height:18px}
+.wrap{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;margin:0 auto;font-size:13px;background:var(--card);min-width:960px}
+th,td{border:1px solid var(--bd);padding:5px 8px;text-align:center}
+th{background:var(--tot);font-size:12px}
+td:first-child,th:first-child{text-align:left;font-weight:bold;white-space:nowrap}
+tr.sec td{background:var(--sec);font-weight:bold;text-align:center}
+tr.tot td{background:var(--tot);font-weight:bold;font-size:14px}
+tr.gb td{background:var(--gt);color:var(--gtx);font-weight:bold;font-size:14px}
+.neg{color:var(--neg);font-weight:bold}
+.foot{display:none;max-width:960px;margin:12px auto 0;gap:12px;justify-content:center;flex-wrap:wrap}
+.foot div{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px 16px;font-size:14px}
+.note{max-width:960px;margin:12px auto 0;font-size:12px;color:var(--mut);text-align:center}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 16px;font-size:14px;cursor:pointer;margin:6px 4px}
+button:disabled{opacity:.5;cursor:default}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--tx:#1a2433;--mut:#5a6779;--bd:#d5dbe4;--sec:#dfe6f0;--tot:#f0f3f8;--gt:#0f2f57;--gtx:#fff;--neg:#b42318;--acc:#0f2f57;--btn:#0f2f57;--ok:#0f7b4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--card:#162130;--tx:#e6ebf2;--mut:#9aa8bb;--bd:#2b3a4e;--sec:#1e2f46;--tot:#1a2739;--gt:#24507f;--gtx:#fff;--neg:#ff8a80;--acc:#6ea8ff;--btn:#2a5a99;--ok:#4cc28a}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#162130;--tx:#e6ebf2;--mut:#9aa8bb;--bd:#2b3a4e;--sec:#1e2f46;--tot:#1a2739;--gt:#24507f;--gtx:#fff;--neg:#ff8a80;--acc:#6ea8ff;--btn:#2a5a99;--ok:#4cc28a}
+body{padding:0;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+.top{background:var(--gt);color:#fff;padding:22px 28px;border-bottom:4px solid #c8a24a}
+.top h1{font-size:22px;font-weight:600;margin:0;text-align:left}
+.top .sub{color:#c3cfe0;text-align:left;margin:4px 0 0;font-size:13px}
+.page{display:flex;flex-direction:column;padding:20px 28px 32px;max-width:1320px;margin:0 auto}
+.page>*{order:3}
+#drop{order:0;max-width:none;margin:0 0 12px;border-radius:6px;padding:16px}
+#chips{order:1;max-width:none;margin:0 0 8px;justify-content:flex-start}
+.chip{border-radius:4px}
+button{background:var(--btn);border-radius:4px;font-family:inherit;font-weight:500}
+#st{order:4;text-align:left;margin:4px 0 14px}
+.foot{order:5;max-width:none;margin:0 0 16px;justify-content:stretch;gap:12px}
+.foot div{flex:1 1 150px;border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--acc)}
+.foot span{font-size:12px;color:var(--mut)}
+.foot b{font-size:22px;font-weight:600}
+.wrap{order:6;border:1px solid var(--bd);border-radius:4px;background:var(--card)}
+table{width:100%;min-width:1000px;margin:0;font-size:13px}
+th,td{border:0;border-bottom:1px solid var(--bd);padding:8px 10px;text-align:right}
+th{background:var(--gt);color:#fff;text-align:center;font-weight:600;border-bottom:1px solid rgba(255,255,255,.25)}
+tr.s2 th{font-weight:500}
+th:first-child{text-align:left}
+tr.sec td{background:var(--sec);text-align:left;font-weight:600;padding:6px 10px}
+td.pd{background:rgba(200,162,74,.10)}
+tr.tot td{background:var(--tot);border-top:1px solid var(--tx);font-weight:600;font-size:13px}
+tr.gb td{background:var(--gt);color:var(--gtx);font-size:14px;border-bottom:0}
+tr.gb td.pd{background:var(--gt)}
+tr.gb .neg{color:#ffb4ab}
+.neg{color:var(--neg)}
+.note{order:7;max-width:none;text-align:left;margin-top:12px}
+@media (max-width:640px){.top{padding:16px}.page{padding:14px 12px 24px}}
+@page{size:A4 landscape;margin:10mm}
+@media print{#drop,#chips,#go,#dl,#pr,#st,.note{display:none!important}.top{background:#fff!important;color:#000!important;border-bottom:2px solid #000;padding:0 0 8px}.top .sub{display:none}.page{padding:8px 0}table{min-width:0;font-size:10px}.wrap{overflow:visible;border:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+table{border-collapse:collapse;border:1px solid var(--tx)}
+th,td{border:1px solid var(--bd)}
+th{border-color:rgba(255,255,255,.35)}
+tr.sec td{border-color:var(--bd)}
+tr.tot td{border:1px solid var(--bd);border-top:1px solid var(--tx);border-bottom:1px solid var(--tx)}
+tr.gb td{border:1px solid rgba(255,255,255,.35)}
+.top{background:linear-gradient(135deg,var(--gt),#1d4a82)}
+.top h1{border-left:5px solid #c8a24a;padding-left:12px}
+#drop{border-color:var(--acc)}
+#drop:hover{background:var(--tot)}
+.foot div{box-shadow:0 1px 2px rgba(15,47,87,.10)}
+.foot div:nth-child(4){border-left-color:var(--ok)}
+.foot div:nth-child(5){border-left-color:#c8a24a}
+.foot div:nth-child(6){border-left-color:var(--neg)}
+.foot .bar{flex:1 1 100%;border-left:3px solid var(--acc);gap:8px}
+.foot .bar i{display:block;height:8px;border-radius:4px;background:var(--bd);overflow:hidden}
+.foot .bar u{display:block;height:100%;background:var(--ok);text-decoration:none}
+#stamp{order:5;text-align:right;font-size:12px;color:var(--mut);margin:0 0 6px}
+tr.sec td{border-left:4px solid #c8a24a}
+tr:not(.sec):not(.tot):not(.gb):hover td{background:var(--sec)}
+.live #drop,.live #chips,.live #go{display:none}
+#dl{display:none!important}
+a.btn{display:inline-block;background:var(--btn);color:#fff;border-radius:4px;padding:8px 16px;font-size:14px;font-weight:500;text-decoration:none;margin:6px 4px}
+@media print{#bl{display:none!important}}
+.hint{text-align:center;color:var(--mut);font-size:13px;margin:0 0 6px}
+@media print{.hint,#cb,#rf{display:none!important}}
+tr.sec td,tr.sec td:first-child{text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><h1 id="ttl">Kesco Billing Summary</h1>
+<div class="sub">Live data is loaded from the dashboard data file in Google Drive. You can also build the summary manually from files.</div></header>
+<main class="page">
+<div id="drop"><b>Select all files together, or drop them here</b><br>BASE + L1/L2 + L3 + MCO_SYNC + Read_send + CM_0225
+<input id="f" type="file" accept=".xlsx,.xls,.csv" multiple hidden></div>
+<div id="chips"></div>
+<div style="text-align:center"><button id="go" disabled>Build summary</button><button id="dl" style="display:none">Download updated BASE</button><a id="bl" class="btn" href="https://drive.google.com/file/d/1rnKSls-LQHiI8zTWQ3ObIIdUv2mbJ0CJ/view" target="_blank" rel="noopener">Open updated BASE (Drive)</a><button id="man" style="display:none">Build from files</button><a id="cb" class="btn" href="#" target="_blank" rel="noopener">Generate from Drive files</a><button id="rf">Refresh data</button><button id="ask" style="display:none">Load data</button><button id="pr" style="display:none">Download PDF</button></div>
+<div class="hint">Click Generate from Drive files. The files in your Drive folder are processed on Google’s servers, and this page updates automatically when the new data is ready (usually within a few minutes).</div>
+<div id="setup" class="hint" style="display:none">One-time setup: paste your Apps Script web app link here (it starts with https://script.google.com/). <input id="gu" type="text" style="width:320px;max-width:90%;padding:6px;border:1px solid var(--bd);border-radius:4px;background:var(--card);color:var(--tx)"> <button id="gs">Save link</button></div>
+<div id="st"></div>
+<div id="stamp"></div>
+<div class="wrap"><table id="t" style="display:none"></table></div>
+<div class="foot" id="foot"></div>
+<div class="note">Lookup key: Scan_New_Meter_Serial_No (Badge Number in CM_0225). A meter that is not found in a file is counted as Pending. Pending = Done of the previous stage minus Done of this stage. A red number means Done is higher than in the previous stage.</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var n=function(v){return String(v==null?'':v).trim().toLowerCase()};
+var nk=function(v){return String(v==null?'':v).trim().toUpperCase()};
+var hn=function(v){return String(v==null?'':v).replace(/[^a-z0-9]/gi,'').toLowerCase()};
+var fmt=function(x){return x.toLocaleString('en-IN')};
+var NAMES=['base','wc_1','wc_2','ltct_1','ltct_2','htct_1','htct_2','l3','mco','mco_sync','mco_sync1','read_send','cm_0225'];
+var KEYS=['mi','l1','l2','l3','mco','sync','sent','billed','exc'];
+var files={},BR={},BASEWB=null;
+function cnt(k){return k==='read_send'?Object.keys(files).filter(function(x){return x.indexOf('read_send')===0}).length:(files[k]?1:0)}
+var esc=function(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')};
+function zero(){var o={};KEYS.forEach(function(k){o[k]=0});return o}
+function add(a,b){var o={};KEYS.forEach(function(k){o[k]=a[k]+b[k]});return o}
+function tick(){return new Promise(function(r){setTimeout(r,30)})}
+function say(t){$('st').textContent=t}
+
+function chips(){
+  $('chips').innerHTML=NAMES.map(function(k){var c=cnt(k);return '<span class="chip'+(c?' ok':'')+'">'+(c?'✓ ':'')+k.toUpperCase()+(c>1?' ('+c+' files)':'')+'</span>'}).join('');
+  $('go').disabled=!files.base}
+function addFiles(list){
+  Array.prototype.forEach.call(list,function(f){
+    var b=f.name.replace(/\.[^.]+$/,'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+    if(NAMES.indexOf(b)>-1||b.indexOf('read_send')===0)files[b]=f;});
+  chips()}
+
+function readWb(f){return new Promise(function(res,rej){
+  var r=new FileReader();var csv=/\.(csv|txt)$/i.test(f.name);LASTFILE=f.name+', '+(f.size/1048576).toFixed(1)+' MB';r.onload=function(e){try{res(csv?XLSX.read(e.target.result,{type:'string',raw:true}):XLSX.read(e.target.result,{type:'array',cellDates:true}))}catch(x){rej(x)}};
+  r.onerror=function(){rej(new Error(f.name+' could not be read'))};csv?r.readAsText(f):r.readAsArrayBuffer(f)})}
+var LASTINFO='',LASTFILE='';
+function fixRef(ws){var mr=0,mc=0,any=false;Object.keys(ws).forEach(function(k){if(k.charAt(0)==='!')return;var c=XLSX.utils.decode_cell(k);any=true;if(c.r>mr)mr=c.r;if(c.c>mc)mc=c.c});if(any)ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:mr,c:mc}});return any}
+function sheets(wb){LASTINFO=wb.SheetNames.map(function(s){return s+' (range '+(wb.Sheets[s]['!ref']||'none')+', cells '+Object.keys(wb.Sheets[s]).length+')'}).join(', ');return wb.SheetNames.map(function(s){
+  var ws0=wb.Sheets[s],a=XLSX.utils.sheet_to_json(ws0,{header:1,raw:true});
+  if(a.length<2&&fixRef(ws0))a=XLSX.utils.sheet_to_json(ws0,{header:1,raw:true});
+  var off=0;while(a.length&&!(a[0]||[]).some(function(x){return x!=null&&x!==''})){a.shift();off++}
+  return {name:s,off:off,h:(a[0]||[]).map(hn),rows:a.slice(1)}}).filter(function(s){return s.h.length>0})}
+function col(h,names){for(var i=0;i<names.length;i++){var x=h.indexOf(names[i]);if(x>-1)return x}return -1}
+var KEYN=['scannewmeterserialno','newmeterserialno','meterserialno','meterid','newmeterbadgenumber','badgenumber','badgeno','mtrno'];
+
+// list files (L3, MCO_SYNC, Read_send): collects the meter keys
+async function loadSet(name,into){
+  if(!files[name])return;say('Reading '+name.toUpperCase()+'…');await tick();
+  sheets(await readWb(files[name])).forEach(function(s){
+    var k=col(s.h,KEYN);if(k<0){s.rows.forEach(function(r){(r||[]).forEach(function(v){if(v==null)return;String(v).split(/[,;\t|]/).forEach(function(t){t=t.replace(/["']/g,'').trim();if(t)into[t.toUpperCase()]=1})})});return}
+    s.rows.forEach(function(r){if(r[k]!=null&&r[k]!=='')into[nk(r[k])]=1})})}
+// L1/L2 status files
+async function loadL12(name,into){var good=0,bad=[];
+  if(!files[name])return;say('Reading '+name.toUpperCase()+'…');await tick();
+  sheets(await readWb(files[name])).forEach(function(s){
+    var k=col(s.h,KEYN),a=s.h.indexOf('l1approvalstatus'),b=s.h.indexOf('l2approvalstatus');if(a<0)a=s.h.findIndex(function(x){return x.indexOf('l1')===0&&x.indexOf('approv')>-1});if(b<0)b=s.h.findIndex(function(x){return x.indexOf('l2')===0&&x.indexOf('approv')>-1});
+    if(k<0||a<0||b<0){bad.push(s.name+' ['+s.h.join(', ')+']');return}good++;
+    s.rows.forEach(function(r){if(r[k]!=null&&r[k]!=='')into[nk(r[k])]={l1:String(r[a]==null?'':r[a]).trim(),l2:String(r[b]==null?'':r[b]).trim()}})});if(!good)throw new Error(name.toUpperCase()+' does not contain the L1/L2 columns. Sheets and columns found: '+(bad.join(' | ')||('the file appears to be empty. File: '+LASTFILE+'. Sheets: '+LASTINFO)))}
+// bill file: badge number -> has date
+async function loadBill(into){
+  if(!files.cm_0225)return;say('Reading CM_0225…');await tick();
+  sheets(await readWb(files.cm_0225)).forEach(function(s){
+    var k=col(s.h,['badgenbr','badgenumber','badgeno','badge']),d=col(s.h,['billdate','billdt']);
+    if(k<0||d<0)throw new Error('CM_0225 is missing the Badge Number or Bill Date column. Columns found: '+s.h.join(', '));
+    s.rows.forEach(function(r){if(r[k]==null||r[k]==='')return;
+      var v=r[d],ok=(v instanceof Date)||(v!=null&&String(v).trim()!==''&&String(v).charAt(0)!=='#'&&n(v)!=='na');
+      var key=nk(r[k]);if(ok)into[key]=v;else if(!into[key])into[key]='Exception'})})}
+
+function tally(o,key,L,t){
+  o.mi++;
+  var m=L[t]&&L[t][key];
+  var q=BR[t]=BR[t]||{l1:{},l2:{}},s1=m?(m.l1||'pending'):'not found (pending)',s2=m?(m.l2||'pending'):'not found (pending)';
+  q.l1[s1]=(q.l1[s1]||0)+1;q.l2[s2]=(q.l2[s2]||0)+1;
+  if(m){if(n(m.l1)==='approved')o.l1++;if(n(m.l2)==='approved')o.l2++}
+  if(L.l3[key])o.l3++;
+  var mc=L.mcof[key]||L.mco[key];if(mc)o.mco++;if(L.mco[key])o.sync++;
+  if(L.read[key])o.sent++;
+  var b=L.bill[key];if(b!=null&&b!=='Exception')o.billed++;else if(b==='Exception')o.exc++;
+  return [m&&m.l1?m.l1:'Pending',m&&m.l2?m.l2:'Pending',L.l3[key]?'Approved':'Pending',mc?'Done':'Pending',L.mco[key]?'Received':'Pending',L.read[key]?'Send':'Pending',b==null?'Pending':b]}
+
+async function run(){
+  $('go').disabled=true;$('t').style.display='none';BR={};
+  try{
+    var L={wc:{},ltct:{},htct:{},l3:{},mcof:{},mco:{},read:{},bill:{}};
+    await loadL12('wc_1',L.wc);await loadL12('wc_2',L.wc);
+    await loadL12('ltct_1',L.ltct);await loadL12('ltct_2',L.ltct);
+    await loadL12('htct_1',L.htct);await loadL12('htct_2',L.htct);
+    await loadSet('l3',L.l3);await loadSet('mco_sync',L.mco);await loadSet('mco_sync1',L.mco);await loadSet('mco',L.mcof);
+    for(var rk in files){if(rk.indexOf('read_send')===0)await loadSet(rk,L.read)}await loadBill(L.bill);
+    say('Reading BASE… this is a large file and may take a few minutes.');await tick();
+    var wb=await readWb(files.base),all=sheets(wb);
+    var tod=all.find(function(s){return n(s.name).indexOf('tod')>-1}),low=all.find(function(s){return n(s.name).indexOf('below')>-1});
+    if(!tod||!low)throw new Error('BASE must contain sheets named "TOD..." and "Below 10 KW". Sheets found: '+wb.SheetNames.join(', '));
+    var R={};['WC_TOD','LTCT_TOD','HTCT_TOD','LTCT_NON_TOD','HTCT_NON_TOD','WC_NON_TOD','P3','P1'].forEach(function(k){R[k]=zero()});
+    var k=col(tod.h,KEYN),c=tod.h.indexOf('configurationtype');
+    if(k<0||c<0)throw new Error('The TOD sheet is missing Scan_New_Meter_Serial_No or Configuration Type');
+    var tc=['l1approval','l2approval','l3approvalpayload','mcostatus','initialsync','readsendtorms','billingstatus'].map(function(x){return tod.h.indexOf(x)}),tws=wb.Sheets[tod.name];
+    tod.rows.forEach(function(r,i){if(!r||r[c]==null)return;var cat=String(r[c]).trim().toUpperCase(),o=R[cat];if(!o)return;
+      put(tws,i+tod.off,tc,tally(o,nk(r[k]),L,cat.split('_')[0].toLowerCase()))});
+    k=col(low.h,['newmeterserialno','scannewmeterserialno','meterserialno']);c=low.h.indexOf('newmeterphasetype');
+    if(k<0||c<0)throw new Error('The Below 10 KW sheet is missing New_Meter_Serial_No or New Meter Phase Type');
+    var lc=['l1approvalstatus','l2approvalstatus','l3approvalstatus','mco','initialsync','readstatus','billstatus'].map(function(x){return low.h.indexOf(x)}),lws=wb.Sheets[low.name];
+    low.rows.forEach(function(r,i){if(!r)return;var p=n(r[c]).charAt(0),o=p==='3'?R.P3:p==='1'?R.P1:null;if(!o)return;
+      put(lws,i+low.off,lc,tally(o,nk(r[k]),L,'wc'))});
+    render(R);BASEWB=wb;$('dl').style.display='inline-block';
+    var miss=NAMES.filter(function(x){return !cnt(x)});
+    say(miss.length?'Done. These files were not provided, so all their meters are counted as Pending: '+miss.join(', '):'Done.');
+  }catch(e){say('Error: '+e.message)}
+  $('go').disabled=false}
+
+function cells(o){
+  var p=function(a,b){var v=a-b;return '<td class="pd'+(v<0?' neg':'')+'">'+fmt(v)+'</td>'};
+  var d=function(v){return '<td>'+fmt(v)+'</td>'};
+  return d(o.mi)+d(o.l1)+p(o.mi,o.l1)+d(o.l2)+p(o.l1,o.l2)+d(o.l3)+p(o.l2,o.l3)+d(o.mco)+p(o.l3,o.mco)+d(o.sync)+p(o.mco,o.sync)+d(o.sent)+d(o.billed)}
+function render(R){
+  var H='<tr><th rowspan="2">Category</th><th rowspan="2">Total MI</th><th colspan="2">L1 approval</th><th colspan="2">L2 approval</th><th colspan="2">L3 approval</th><th colspan="2">MCO</th><th colspan="2">Initial sync</th><th rowspan="2">Billing sent</th><th rowspan="2">Billed</th></tr><tr class="s2">'+'<th>Done</th><th>Pending</th>'.repeat(5)+'</tr>';
+  var line=function(l,o,c){return '<tr class="'+(c||'')+'"><td>'+l+'</td>'+cells(o)+'</tr>'};
+  var sec=function(l){return '<tr class="sec"><td colspan="14">'+l+'</td></tr>'};
+  var t1=add(add(R.WC_TOD,R.LTCT_TOD),R.HTCT_TOD),t2=add(R.LTCT_NON_TOD,R.HTCT_NON_TOD),t3=R.WC_NON_TOD,t4=add(R.P3,R.P1),g=add(add(t1,t2),add(t3,t4));
+  var rows=[sec('TOD'),line('WC - TOD',R.WC_TOD),line('LTCT - TOD',R.LTCT_TOD),line('HTCT - TOD',R.HTCT_TOD),line('Grand Total',t1,'tot'),
+    sec('NON - TOD'),line('LTCT - Non TOD',R.LTCT_NON_TOD),line('HTCT - Non TOD',R.HTCT_NON_TOD),line('Grand Total',t2,'tot'),line('WC - Non TOD',t3),line('Grand Total',t3,'tot'),
+    sec('Below 10 KW'),line('WC 3-PH',R.P3),line('WC 1-PH',R.P1),line('Grand Total',t4,'tot'),line('Grand Billed Total',g,'gb')];
+  var tb=$('t');tb.innerHTML=H+rows.join('');tb.style.display='table';
+  var f=$('foot');f.style.display='flex';
+  var kp=function(l,v){return '<div><span>'+l+'</span><b>'+fmt(v)+'</b></div>'},pct=g.sync?Math.min(100,Math.round(g.billed*1000/g.sync)/10):0;f.innerHTML=kp('Total meters',g.mi)+kp('Total billable consumers',g.sync)+kp('Billing sent',g.sent)+kp('Billed',g.billed)+kp('Read pending',g.sync-g.sent)+kp('Bill exceptions',g.exc)+'<div class="bar"><span>Billing progress: '+pct+'% of billable consumers billed</span><i><u style="width:'+pct+'%"></u></i></div>';
+  $('pr').style.display='inline-block';
+  var d=new Date(),z=function(x){return ('0'+x).slice(-2)};
+  $('ttl').textContent='Kesco Billing Summary As on '+z(d.getDate())+'-'+z(d.getMonth()+1)+'-'+d.getFullYear();$('stamp').textContent='Report generated on '+z(d.getDate())+'-'+z(d.getMonth()+1)+'-'+d.getFullYear()+' at '+z(d.getHours())+':'+z(d.getMinutes())}
+
+function brRender(){
+  var h='<table style="min-width:0;margin-top:6px"><tr><th>Meter type</th><th>Stage</th><th>Status → meters</th></tr>';
+  ['wc','ltct','htct'].forEach(function(t){var q=BR[t];if(!q)return;['l1','l2'].forEach(function(s){
+    var p=Object.keys(q[s]).sort(function(a,b){return q[s][b]-q[s][a]}).map(function(k){return '<span style="text-transform:capitalize">'+esc(k)+'</span>: <b>'+fmt(q[s][k])+'</b>'}).join(' &nbsp;|&nbsp; ');
+    h+='<tr><td>'+t.toUpperCase()+'</td><td>'+s.toUpperCase()+'</td><td style="text-align:left">'+p+'</td></tr>'})});
+  $('br').innerHTML='<div class="sub" style="margin-top:18px"><b>L1 / L2 status detail</b> (values found in the lookup)</div>'+h+'</table>'}
+function put(ws,i,cols,vals){for(var j=0;j<7;j++){if(cols[j]<0)continue;var v=vals[j];
+  ws[XLSX.utils.encode_cell({r:i+1,c:cols[j]})]=(v instanceof Date)?{t:'d',v:v,z:'dd-mm-yyyy'}:(typeof v==='number'?{t:'n',v:v}:{t:'s',v:String(v)})}}
+$('dl').onclick=async function(){
+  try{var d=window.claude&&await claude.use('downloads');if(!d){say('Downloads are not available in this view. Open the artifact on claude.ai.');return}
+    say('Creating the Excel file… this is a large file and may take 1-2 minutes.');await tick();
+    var out=XLSX.write(BASEWB,{bookType:'xlsx',type:'array',cellDates:true});
+    await d.save({filename:'BASE_updated.xlsx',data:new Blob([out])});say('Download complete.')}
+  catch(e){say('Download failed: '+(e&&(e.message||e.code)||e))}};
+var dz=$('drop');
+dz.onclick=function(){$('f').click()};
+$('f').onchange=function(e){addFiles(e.target.files)};
+dz.ondragover=function(e){e.preventDefault();dz.classList.add('over')};
+dz.ondragleave=function(){dz.classList.remove('over')};
+dz.ondrop=function(e){e.preventDefault();dz.classList.remove('over');addFiles(e.dataTransfer.files)};
+var FOLDER_ID='1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr',DATA_FILE='dashboard_data.csv',SRV='Google Drive',UNSUB=null;
+function num(v){var x=Number(String(v).replace(/,/g,''));return isNaN(x)?0:x}
+function renderSheet(v,cache){
+  if(!v||v.length<4)throw new Error('No summary data was found. Run the update first.');LAST=v;
+  var ex=v[1]||[],rows=v.slice(3),asOn=(v[0]&&v[0][1])||'';
+  var H='<tr><th rowspan="2">Category</th><th rowspan="2">Total MI</th><th colspan="2">L1 approval</th><th colspan="2">L2 approval</th><th colspan="2">L3 approval</th><th colspan="2">MCO</th><th colspan="2">Initial sync</th><th rowspan="2">Billing sent</th><th rowspan="2">Billed</th></tr><tr class="s2">'+'<th>Done</th><th>Pending</th>'.repeat(5)+'</tr>';
+  var html=rows.map(function(r){
+    if(r.length<2)return '<tr class="sec"><td colspan="14">'+esc(r[0]||'')+'</td></tr>';
+    var c=r[0]==='Grand Billed Total'?'gb':(r[0]==='Grand Total'?'tot':''),t='<tr class="'+c+'"><td>'+esc(r[0])+'</td>';
+    for(var i=1;i<14;i++){var n=num(r[i]),p=[3,5,7,9,11].indexOf(i)>-1;t+='<td'+(p?' class="pd'+(n<0?' neg':'')+'"':'')+'>'+fmt(n)+'</td>'}
+    return t+'</tr>'}).join('');
+  var tb=$('t');tb.innerHTML=H+html;tb.style.display='table';
+  var g=rows.filter(function(r){return r[0]==='Grand Billed Total'})[0]||[];
+  var kp=function(l,x){return '<div><span>'+l+'</span><b>'+fmt(num(x))+'</b></div>'},sy=num(g[10]),bl=num(g[13]),pct=sy?Math.min(100,Math.round(bl*1000/sy)/10):0;
+  var f=$('foot');f.style.display='flex';
+  f.innerHTML=kp('Total meters',g[1])+kp('Total billable consumers',ex[1])+kp('Billing sent',g[12])+kp('Billed',g[13])+kp('Read pending',ex[3])+kp('Bill exceptions',ex[5])+'<div class="bar"><span>Billing progress: '+pct+'% of billable consumers billed</span><i><u style="width:'+pct+'%"></u></i></div>';
+  $('ttl').textContent='Kesco Billing Summary As on '+asOn;
+  var d=new Date(cache&&cache.storedAt?cache.storedAt:Date.now()),z=function(x){return ('0'+x).slice(-2)};
+  $('stamp').textContent='Data loaded: '+z(d.getDate())+'-'+z(d.getMonth()+1)+'-'+d.getFullYear()+' '+z(d.getHours())+':'+z(d.getMinutes());
+  $('pr').style.display='inline-block';$('man').style.display='inline-block';$('ask').style.display='none';
+  document.body.classList.add('live');say('')}
+function liveErr(e){
+  var c=(e&&e.code)||'';$('ask').style.display='none';
+  if(c==='server_not_connected')say('The Google Drive connector is not connected. Add it in claude.ai under Settings > Connectors. Meanwhile, you can build the summary from files.');
+  else if(c==='needs_reauth')say('Please reconnect Google Drive in Settings > Connectors.');
+  else if(c==='approval_required'||c==='not_in_manifest'||c==='consent_required'||c==='not_granted'){say('Live data needs permission to access Google Drive.');$('ask').style.display='inline-block'}
+  else if(c==='no_file')say('The file dashboard_data.csv was not found in the Drive folder. Run the update first.');
+  else say('Could not load the data file ('+(c||(e&&e.name)||'unknown')+(e&&e.message?': '+e.message:'')+'). You can build the summary from files.')}
+function parseData(t){return String(t).split(/\r?\n/).filter(function(l){return l.trim()!==''}).map(function(l){return l.split(',').map(function(x){return x.trim().replace(/^"|"$/g,'')})})}
+async function fetchData(m,refresh){
+  var o=refresh?{cache:{refresh:true}}:undefined;
+  var s=await m.callTool(SRV,'search_files',{query:"parentId = '"+FOLDER_ID+"' and title = '"+DATA_FILE+"'",pageSize:5,excludeContentSnippets:true},o);
+  var f=((s.payload&&s.payload.files)||[])[0];
+  if(!f){var e=new Error('missing');e.code='no_file';throw e}
+  var r=await m.callTool(SRV,'read_file_content',{fileId:f.id},o);
+  if(!r.payload||typeof r.payload.fileContent!=='string'){var x=new Error('unreadable');x.code='no_file';throw x}
+  return {values:parseData(r.payload.fileContent),cache:r.cache}}
+async function loadSheetOnce(){
+  try{var m=await claude.use('mcp');if(!m){say('Live data is not available in this view.');return}
+    var d=await fetchData(m,true);renderSheet(d.values,d.cache);startLive()}
+  catch(e){liveErr(e)}}
+async function startLive(){
+  if(UNSUB)return;
+  var m=window.claude&&await claude.use('mcp');if(!m)return;
+  var t=setInterval(async function(){try{var d=await fetchData(m,true);renderSheet(d.values,d.cache)}catch(e){if(e&&e.code&&e.code!=='server_unavailable'&&e.code!=='upstream_error')liveErr(e)}},60000);
+  UNSUB=function(){clearInterval(t)}}
+$('ask').onclick=loadSheetOnce;
+$('rf').onclick=function(){say('Loading data from Drive…');loadSheetOnce()};
+$('man').onclick=function(){if(UNSUB){UNSUB();UNSUB=null}document.body.classList.remove('live');$('t').style.display='none';$('foot').style.display='none';$('man').style.display='none';say('Select the files and click Build summary.')};
+if(window.claude&&claude.use){say('Loading data from Drive…');loadSheetOnce()}
+var LAST=null;
+function savedGen(){try{return localStorage.getItem('kesco_gen_url')||''}catch(e){return ''}}
+(function(){var u=savedGen();if(u)$('cb').href=u})();
+$('cb').addEventListener('click',function(e){if(!savedGen()){e.preventDefault();$('setup').style.display='block';return}watchChange()});
+$('gs').onclick=function(){var u=$('gu').value.trim();if(u.indexOf('https://script.google.com/')!==0){say('Paste the web app link that starts with https://script.google.com/');return}
+  try{localStorage.setItem('kesco_gen_url',u)}catch(e){}
+  $('cb').href=u;$('setup').style.display='none';say('Saved. Click Generate from Drive files again.')};
+async function watchChange(){
+  var m=window.claude&&await claude.use('mcp');if(!m)return;
+  var before=JSON.stringify(LAST),n=0;
+  say('Generating from the Drive files. This can take a few minutes, and the dashboard will update automatically.');
+  var t=setInterval(async function(){n++;
+    try{var d=await fetchData(m,true);if(JSON.stringify(d.values)!==before){clearInterval(t);renderSheet(d.values,d.cache);say('Dashboard updated.');return}}catch(e){}
+    if(n>=30){clearInterval(t);say('No new data yet. Click Refresh data in a few minutes.')}},20000)}
+$('pr').onclick=async function(){
+  try{var d=window.claude&&await claude.use('downloads');if(!d){say('Downloads are not available in this view. Open the page on claude.ai.');return}
+    if(!window.jspdf){say('The PDF library did not load. Please refresh the page.');return}
+    var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'pt',format:'a4'});
+    doc.setFontSize(14);doc.text($('ttl').textContent,30,30);
+    doc.setFontSize(8);
+    var kp=Array.prototype.slice.call($('foot').children,0,6).map(function(x){var s=x.querySelector('span'),b=x.querySelector('b');return s&&b?s.textContent+': '+b.textContent:''}).filter(Boolean).join('   |   ');
+    doc.text(kp,30,44);
+    doc.autoTable({html:'#t',startY:54,theme:'grid',useCss:true,margin:{left:30,right:30},styles:{fontSize:7,cellPadding:3}});
+    await d.save({filename:'Kesco_Billing_Summary.pdf',data:doc.output('blob')});say('PDF downloaded.')}
+  catch(e){say('PDF could not be created: '+((e&&(e.message||e.code))||e))}};
+$('go').onclick=run;chips();
+</script>
+</body>
+</html>

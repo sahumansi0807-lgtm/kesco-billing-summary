@@ -1,0 +1,37 @@
+name: KESCo Billing Summary
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+
+jobs:
+  run-kesco-pipeline:
+    runs-on: ubuntu-latest
+    env:
+      APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+      APPS_SCRIPT_KEY: ${{ secrets.APPS_SCRIPT_KEY }}
+      GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
+      GDRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install pandas openpyxl requests google-api-python-client google-auth
+          fi
+
+      - name: Run KESCo summary scripts
+        run: |
+          python run_summary.py

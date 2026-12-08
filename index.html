@@ -305,19 +305,161 @@
       flex: 1;
     }
     .modal-body table th { background: #334155; }
+  
+    /* KESCo enterprise redesign: navy corporate shell + light/dark/system themes */
+    :root {
+      color-scheme: light;
+      --navy:#102b4e; --navy-2:#173d68; --gold:#d6a72c;
+      --bg:#f3f6fb; --card:#ffffff; --text:#17263b; --muted:#64748b;
+      --border:#dce4ee; --ok:#16845b; --ok-bg:#dff5eb;
+      --sec-bg:#e8f0fa; --tot-bg:#e9eef5; --grand-bg:#fff3cd;
+      --bad:#b42318; --bad-bg:#fee4e2; --surface-2:#f8fafc;
+      --shadow:0 8px 24px rgba(16,43,78,.06);
+    }
+    html { scroll-behavior:smooth; scroll-padding-top:88px; }
+    body { background:var(--bg); color:var(--text); font-size:14px; }
+    .app-shell { min-height:100vh; }
+    .sidebar { position:fixed; inset:0 auto 0 0; width:248px; z-index:30; display:flex; flex-direction:column; padding:22px 15px 16px; color:#eaf1fb; background:linear-gradient(180deg,#102b4e 0%,#0b203b 100%); box-shadow:5px 0 22px rgba(9,30,55,.12); }
+    .brand-block { display:flex; align-items:center; gap:11px; padding:3px 10px 28px; }
+    .brand-mark { width:39px; height:39px; border-radius:12px; display:grid; place-items:center; color:#102b4e; background:linear-gradient(145deg,#f6d77a,#d5a72c); font-weight:900; font-size:21px; }
+    .brand-copy strong { display:block; font-size:17px; letter-spacing:.2px; }
+    .brand-copy span { display:block; margin-top:2px; color:#a9bdd5; font-size:11px; }
+    .nav-caption { padding:0 12px 9px; color:#829bb8; font-size:10px; font-weight:800; letter-spacing:1.25px; }
+    .side-nav { display:grid; gap:5px; }
+    .nav-link { width:100%; display:flex; align-items:center; gap:12px; padding:11px 12px; border:0; border-radius:9px; color:#c7d5e6; background:transparent; text-decoration:none; text-align:left; font:600 13px "Segoe UI",system-ui,sans-serif; cursor:pointer; }
+    .nav-link:hover,.nav-link.active { color:#fff; background:rgba(255,255,255,.11); }
+    .nav-link.active { box-shadow:inset 3px 0 #e2b844; }
+    .nav-icon { width:19px; text-align:center; font-size:17px; color:#e2b844; }
+    .sidebar-bottom { margin-top:auto; padding:15px 10px 2px; border-top:1px solid rgba(255,255,255,.12); color:#9fb2c9; font-size:11px; }
+    .sidebar-status { display:flex; align-items:center; gap:8px; }
+    .status-dot { width:7px; height:7px; border-radius:50%; background:#35c58b; box-shadow:0 0 0 4px rgba(53,197,139,.12); }
+    .sidebar-version { margin:9px 0 0 15px; color:#7189a6; }
+    .main-shell { min-height:100vh; margin-left:248px; }
+    header.topbar { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; gap:18px; padding:16px 30px; color:#fff; background:linear-gradient(110deg,#102b4e,#173d68); border:0; border-bottom:3px solid var(--gold); box-shadow:0 4px 18px rgba(16,43,78,.12); }
+    .topbar-title .eyebrow { color:#d7b85e; }
+    .topbar h1 { font-size:21px; letter-spacing:.1px; }
+    .topbar p { color:#c4d2e3; font-size:12px; margin-top:3px; }
+    .topbar-tools { display:flex; align-items:center; gap:12px; }
+    .as-on-badge { color:#f6d77a; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.2); font-size:11px; }
+    .theme-switch { display:flex; padding:3px; gap:2px; border:1px solid rgba(255,255,255,.2); border-radius:10px; background:rgba(255,255,255,.09); }
+    .theme-btn { min-width:30px; padding:5px 7px; color:#d9e5f2; background:transparent; border-radius:7px; font-size:15px; }
+    .theme-btn.active { color:#102b4e; background:#f5d77e; }
+    .mobile-menu-btn { display:none; color:#fff; background:rgba(255,255,255,.12); }
+    .container { max-width:none; margin:0; padding:24px 28px 48px; }
+    .content-section { margin:0 0 22px; }
+    .section-heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:0 0 12px; }
+    .section-heading h2 { margin-top:3px; color:var(--text); font-size:17px; font-weight:750; }
+    .eyebrow { color:var(--muted); font-size:10px; font-weight:800; letter-spacing:1.1px; }
+    .section-hint { color:var(--muted); font-size:11px; }
+    .drop-zone { padding:20px; border:1px dashed #9aabc0; background:var(--card); border-radius:12px; box-shadow:var(--shadow); }
+    .drop-zone strong { color:var(--navy-2); }
+    .drop-zone:hover,.drop-zone.dragover { background:var(--sec-bg); }
+    .slot { border:1px solid var(--border); background:var(--surface-2); color:var(--muted); }
+    .slot.loaded { background:var(--ok-bg); color:var(--ok); border-color:transparent; }
+    .actions { gap:8px; margin-top:13px; }
+    button { border-radius:8px; padding:9px 13px; font-size:12px; }
+    .btn-primary { background:var(--navy-2); color:#fff; }
+    .btn-secondary { background:var(--tot-bg); color:var(--text); }
+    .btn-ok { background:var(--ok); color:#fff; }
+    .setup-bar { background:var(--surface-2); border-color:var(--border); }
+    .setup-bar input,.modal-tools input,.modal-tools select { color:var(--text); background:var(--card); border-color:var(--border); }
+    .status-box { margin:12px 0 17px; padding:9px 12px; border-radius:8px; background:var(--card); border:1px solid var(--border); }
+    .status-box:empty { display:none; }
+    .kpis { grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-top:0; }
+    .kpi { border:1px solid var(--border); border-radius:12px; padding:15px; box-shadow:var(--shadow); }
+    .kpi .label { font-size:10px; letter-spacing:.7px; }
+    .kpi .val { color:var(--navy-2); font-size:25px; }
+    .kpi .sub { font-size:11px; }
+    .kpi.clickable:hover { border-color:var(--gold); box-shadow:0 9px 22px rgba(16,43,78,.1); }
+    .progress-wrap { border-radius:12px; padding:15px; box-shadow:var(--shadow); }
+    .progress-bar-bg { background:var(--tot-bg); height:11px; }
+    .progress-bar-fill { background:linear-gradient(90deg,#16845b,#35b982); }
+    .table-wrap { margin-top:0; border-radius:12px; box-shadow:var(--shadow); }
+    table { font-size:12px; }
+    th,td { padding:9px 10px; border-color:var(--border); }
+    th { background:var(--navy); }
+    tr.data-row:hover td { background:var(--sec-bg); }
+    .note { margin:12px 2px 0; }
+    .modal { color:#17263b; background:#fff; border-radius:14px; }
+    .modal-head { background:var(--navy); }
+    .modal-tools { background:#f3f6fb; }
+    .modal-body table th { background:#173d68; }
+    body[data-theme="dark"] { color-scheme:dark; --bg:#0b1422; --card:#142238; --text:#e6edf6; --muted:#9aacc2; --border:#2a3c55; --surface-2:#101d30; --sec-bg:#203651; --tot-bg:#24364d; --grand-bg:#493d20; --ok-bg:#123c32; --bad-bg:#482725; --navy-2:#315a88; --shadow:0 8px 24px rgba(0,0,0,.18); }
+    body[data-theme="dark"] .sidebar { background:linear-gradient(180deg,#081525,#060f1c); }
+    body[data-theme="dark"] .drop-zone { border-color:#405875; }
+    body[data-theme="dark"] .drop-zone strong,body[data-theme="dark"] .kpi .val { color:#c6dcf7; }
+    body[data-theme="dark"] .kpi,body[data-theme="dark"] .progress-wrap,body[data-theme="dark"] .table-wrap,body[data-theme="dark"] .status-box { background:var(--card); }
+    body[data-theme="dark"] th { background:#203d60; }
+    body[data-theme="dark"] td { color:var(--text); }
+    body[data-theme="dark"] tr.sec-row td { color:#d6e6fa; }
+    body[data-theme="dark"] tr.grand-row td { color:#ffe3a0; }
+    body[data-theme="dark"] .modal { background:#142238; color:#e6edf6; }
+    body[data-theme="dark"] .modal-tools { background:#101d30; }
+    body[data-theme="dark"] .modal-tools input,body[data-theme="dark"] .modal-tools select { background:#142238; color:#e6edf6; }
+    body[data-theme="dark"] .modal-body td { color:#e6edf6; }
+    @media (max-width:1050px) { .sidebar{width:218px}.main-shell{margin-left:218px}.container{padding:20px}.topbar{padding:14px 20px} }
+    @media (max-width:760px) {
+      .sidebar { transform:translateX(-100%); transition:transform .22s ease; width:260px; }
+      body.sidebar-open .sidebar { transform:translateX(0); }
+      .main-shell { margin-left:0; }
+      header.topbar { padding:13px 15px; }
+      .topbar h1 { font-size:17px; }
+      .topbar p { display:none; }
+      .topbar-tools { gap:7px; }
+      .mobile-menu-btn { display:inline-block; padding:7px 10px; }
+      .container { padding:17px 13px 35px; }
+      .section-heading { align-items:start; flex-direction:column; gap:3px; }
+      .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .kpi { padding:12px; }
+      .kpi .val { font-size:21px; }
+      .as-on-badge { display:none; }
+      .actions button { flex:1 1 145px; }
+    }
+    @media (max-width:390px) { .kpis{grid-template-columns:1fr 1fr}.theme-btn{min-width:26px;padding:5px}.topbar h1{font-size:15px} }
+
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>KESCo Billing Summary</h1>
-      <p>Live data loaded from <code>dashboard_data.csv</code> in Google Drive (01_Daily_Input)</p>
-    </div>
-    <div id="asOnBadge" class="as-on-badge">As on: --</div>
-  </header>
+  <div class="app-shell">
+    <aside class="sidebar" id="appSidebar">
+      <div class="brand-block">
+        <div class="brand-mark">K</div>
+        <div class="brand-copy"><strong>KESCo</strong><span>Billing Intelligence</span></div>
+      </div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span><span>Overview</span></a>
+        <a class="nav-link" href="#data-tools"><span class="nav-icon">⇧</span><span>Data &amp; Imports</span></a>
+        <a class="nav-link" href="#billing-summary"><span class="nav-icon">▤</span><span>Billing Summary</span></a>
+        <a class="nav-link" href="#billing-progress"><span class="nav-icon">◴</span><span>Billing Progress</span></a>
+        <button class="nav-link nav-action" id="sidebarPendingBtn" type="button"><span class="nav-icon">◷</span><span>Pending &amp; Exceptions</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-status"><span class="status-dot"></span><span>Dashboard workspace</span></div>
+        <div class="sidebar-version">KESCo Operations</div>
+      </div>
+    </aside>
 
-  <div class="container">
-    <div id="dropZone" class="drop-zone">
+    <main class="main-shell">
+      <header class="topbar" id="overview">
+        <div class="topbar-title">
+          <div class="eyebrow">SMART METERING · BILLING OPERATIONS</div>
+          <h1>KESCo Billing Summary</h1>
+          <p>Live operational overview from Google Drive</p>
+        </div>
+        <div class="topbar-tools">
+          <div id="asOnBadge" class="as-on-badge">As on: --</div>
+          <div class="theme-switch" role="group" aria-label="Appearance">
+            <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode" aria-label="Light mode">☀</button>
+            <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode" aria-label="Dark mode">☾</button>
+            <button type="button" class="theme-btn" data-theme-choice="system" title="Use system theme" aria-label="Use system theme">◐</button>
+          </div>
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
+        </div>
+      </header>
+
+      <div class="container">
+    <section class="content-section" id="data-tools"><div class="section-heading"><div><span class="eyebrow">DATA MANAGEMENT</span><h2>Input files &amp; controls</h2></div><span class="section-hint">Manual upload or Google Drive</span></div><div id="dropZone" class="drop-zone">
       <strong>Select all files together, or drop them here (Manual Mode)</strong>
       <small>BASE + WC_1/2 + LTCT_1/2 + HTCT_1/2 + L3 + MCO + MCO_SYNC + Read_send + CM_0225 + BILLABLE</small>
       <input type="file" id="fileInput" multiple accept=".csv,.xlsx,.xls" style="display:none" />
@@ -339,8 +481,11 @@
       <button id="saveConfigBtn" class="btn-primary">Save</button>
     </div>
 
+    </section>
+
     <div id="statusBox" class="status-box">Loading latest summary from Google Drive...</div>
 
+    <section class="content-section" id="billing-progress"><div class="section-heading"><div><span class="eyebrow">AT A GLANCE</span><h2>Billing performance</h2></div></div>
     <div class="kpis" id="kpiGrid"></div>
 
     <div class="progress-wrap">
@@ -353,6 +498,9 @@
       </div>
     </div>
 
+    </section>
+
+    <section class="content-section" id="billing-summary"><div class="section-heading"><div><span class="eyebrow">STAGE-WISE BREAKDOWN</span><h2>Billing summary</h2></div><span class="section-hint">Click pending counts to inspect records</span></div>
     <div class="table-wrap">
       <table>
         <thead id="summaryHead"></thead>
@@ -363,6 +511,9 @@
     <p class="note">
       Lookup key: <strong>Scan_New_Meter_Serial_No</strong> (Badge Number in CM_0225). Click any blue <strong>Pending</strong> number or <strong>Bill exceptions / Read pending</strong> card to inspect consumer &amp; meter details from <code>pending_*.csv</code>. A red number means Done is higher than the previous stage.
     </p>
+    </section>
+  </div>
+  </main>
   </div>
 
   <!-- Pending List Drilldown Modal -->
@@ -919,6 +1070,37 @@
       a.href = URL.createObjectURL(blob);
       a.download = currentModalFilename;
       a.click();
+    });
+
+    // Appearance preference: light, dark, or follow the operating-system setting.
+    const themeButtons = Array.from(document.querySelectorAll("[data-theme-choice]"));
+    function applyTheme(choice) {
+      const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const effective = choice === "system" ? (systemDark ? "dark" : "light") : choice;
+      document.body.dataset.theme = effective;
+      document.documentElement.style.colorScheme = effective;
+      themeButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.themeChoice === choice));
+      localStorage.setItem("kesco_theme", choice);
+    }
+    const savedTheme = localStorage.getItem("kesco_theme") || "light";
+    applyTheme(["light", "dark", "system"].includes(savedTheme) ? savedTheme : "light");
+    themeButtons.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice)));
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+        if ((localStorage.getItem("kesco_theme") || "light") === "system") applyTheme("system");
+      });
+    }
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => document.body.classList.toggle("sidebar-open"));
+    document.querySelectorAll(".side-nav a").forEach((link) => link.addEventListener("click", () => {
+      document.body.classList.remove("sidebar-open");
+      document.querySelectorAll(".side-nav .nav-link").forEach((x) => x.classList.remove("active"));
+      link.classList.add("active");
+    }));
+    document.getElementById("sidebarPendingBtn").addEventListener("click", () => {
+      document.getElementById("pendingModal").classList.add("open");
+      document.getElementById("modalTitle").textContent = "Pending & Exceptions — Select a blue pending count or KPI card";
+      document.getElementById("modalTbody").innerHTML = '<tr><td colspan="5" style="padding:18px;color:var(--muted);">Choose a pending count in the summary table or the Read Pending / Bill Exceptions KPI card to open its detailed list.</td></tr>';
+      document.body.classList.remove("sidebar-open");
     });
 
     renderSlots();

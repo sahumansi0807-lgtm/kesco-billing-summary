@@ -2,7 +2,7 @@ name: Run pipeline
 
 on:
   schedule:
-    - cron: '30 6 * * *'        # every day at 12:00 India time (GitHub can start it a few minutes late)
+    - cron: '30 6 * * *'        # every day at 12:00 India time
   workflow_dispatch:             # started by the Generate button (Apps Script) or by hand
 
 permissions:
@@ -35,8 +35,8 @@ jobs:
             if [ -z "${!v}" ]; then echo "The secret $v is missing"; exit 1; fi
           done
       - name: Download the files from Google Drive
-        run: python scripts/fetch_drive.py "$KESCO_DATA_DIR"
+        run: python fetch_drive.py "$KESCO_DATA_DIR"
       - name: Build the summary and the lists
-        run: python scripts/run_summary.py "$KESCO_DATA_DIR"
+        run: python run_summary.py "$KESCO_DATA_DIR"
       - name: Save the results in the Drive folder
-        run: python scripts/post_results.py "$KESCO_DATA_DIR"
+        run: python post_results.py "$KESCO_DATA_DIR"

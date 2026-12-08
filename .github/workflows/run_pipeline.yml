@@ -13,7 +13,6 @@ jobs:
       APPS_SCRIPT_KEY: ${{ secrets.APPS_SCRIPT_KEY }}
       GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
       DRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
-      GDRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
       KESCO_DATA_DIR: data
 
     steps:
@@ -44,4 +43,4 @@ jobs:
 
       - name: Post results
         run: |
-          python post_results.py
+          python post_results.py "$KESCO_DATA_DIR"

@@ -55,6 +55,21 @@
 
     .container { max-width: 1460px; margin: 18px auto; padding: 0 18px 44px; }
 
+
+    .mode-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:14px 0 8px; }
+    .mode-card { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-height:168px; padding:19px; text-align:left; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--text); box-shadow:var(--shadow,0 2px 8px rgba(15,23,42,.05)); }
+    .mode-card:hover { border-color:var(--navy-2); transform:translateY(-1px); }
+    .mode-card-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:9px; background:var(--sec-bg); color:var(--navy-2); font-size:21px; }
+    .mode-card-title { font-size:1rem; font-weight:800; color:var(--navy); }
+    .mode-card-desc { color:var(--muted); font-size:.82rem; font-weight:400; line-height:1.5; }
+    .mode-card-action { margin-top:auto; color:var(--navy-2); font-size:.82rem; font-weight:800; }
+    .mode-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; padding:10px 13px; border:1px solid var(--border); border-radius:9px; background:var(--card); }
+    .mode-toolbar[hidden], #manualControls[hidden], #autoControls[hidden] { display:none !important; }
+    .mode-current-label { display:block; color:var(--muted); font-size:.66rem; font-weight:800; letter-spacing:.08em; }
+    #currentModeLabel { display:block; color:var(--navy); font-size:.92rem; }
+    body[data-theme="dark"] .mode-card-title, body[data-theme="dark"] .mode-card-action, body[data-theme="dark"] #currentModeLabel { color:#d7e7fb; }
+    body[data-theme="dark"] .mode-card-icon { background:#263f5c; color:#d7e7fb; }
+    @media (max-width:640px) { .mode-picker { grid-template-columns:1fr; } .mode-card { min-height:145px; } }
     .drop-zone {
       background: var(--card);
       border: 2px dashed #94a3b8;
@@ -459,21 +474,47 @@
       </header>
 
       <div class="container">
-    <section class="content-section" id="data-tools"><div class="section-heading"><div><span class="eyebrow">DATA MANAGEMENT</span><h2>Input files &amp; controls</h2></div><span class="section-hint">Manual upload or Google Drive</span></div><div id="dropZone" class="drop-zone">
-      <strong>Select all files together, or drop them here (Manual Mode)</strong>
-      <small>BASE + WC_1/2 + LTCT_1/2 + HTCT_1/2 + L3 + MCO + MCO_SYNC + Read_send + CM_0225 + BILLABLE</small>
-      <input type="file" id="fileInput" multiple accept=".csv,.xlsx,.xls" style="display:none" />
-    </div>
+    <section class="content-section" id="data-tools">
+      <div class="section-heading"><div><span class="eyebrow">DATA MANAGEMENT</span><h2>Choose how to build the summary</h2></div><span class="section-hint">Select one mode to continue</span></div>
 
-    <div class="slots" id="fileSlots"></div>
+      <div class="mode-picker" id="modePicker" role="group" aria-label="Choose data mode">
+        <button type="button" class="mode-card" id="autoModeBtn">
+          <span class="mode-card-icon">☁</span><span class="mode-card-title">Auto Mode</span>
+          <span class="mode-card-desc">Load and generate the summary using files in Google Drive.</span>
+          <span class="mode-card-action">Use Auto Mode →</span>
+        </button>
+        <button type="button" class="mode-card" id="manualModeBtn">
+          <span class="mode-card-icon">⇧</span><span class="mode-card-title">Manual Mode</span>
+          <span class="mode-card-desc">Select or drag and drop the required files from your computer.</span>
+          <span class="mode-card-action">Use Manual Mode →</span>
+        </button>
+      </div>
 
-    <div class="actions">
-      <button id="buildBtn" class="btn-secondary" disabled>Build summary (Local)</button>
-      <button id="openBaseBtn" class="btn-primary">Open Drive Folder (01_Daily_Input)</button>
-      <button id="genBtn" class="btn-primary">Generate from Drive files</button>
-      <button id="refreshBtn" class="btn-secondary">Refresh data</button>
-      <button id="configBtn" class="btn-secondary">Web App Settings</button>
-    </div>
+      <div class="mode-toolbar" id="modeToolbar" hidden>
+        <div><span class="mode-current-label">CURRENT MODE</span><strong id="currentModeLabel">Auto Mode</strong></div>
+        <button type="button" id="changeModeBtn" class="btn-secondary">Change Mode</button>
+      </div>
+
+      <div id="manualControls" hidden>
+        <div id="dropZone" class="drop-zone">
+          <strong>Select all files together, or drop them here (Manual Mode)</strong>
+          <small>BASE + WC_1/2 + LTCT_1/2 + HTCT_1/2 + L3 + MCO + MCO_SYNC + Read_send + CM_0225 + BILLABLE</small>
+          <input type="file" id="fileInput" multiple accept=".csv,.xlsx,.xls" style="display:none" />
+        </div>
+        <div class="slots" id="fileSlots"></div>
+        <div class="actions">
+          <button id="buildBtn" class="btn-secondary" disabled>Build summary (Local)</button>
+        </div>
+      </div>
+
+      <div id="autoControls" hidden>
+        <div class="actions">
+          <button id="openBaseBtn" class="btn-primary">Open Drive Folder (01_Daily_Input)</button>
+          <button id="genBtn" class="btn-primary">Generate from Drive files</button>
+          <button id="refreshBtn" class="btn-secondary">Refresh data</button>
+          <button id="configBtn" class="btn-secondary">Web App Settings</button>
+        </div>
+      </div>
 
     <div id="setupBar" class="setup-bar">
       <input id="gasUrlInput" type="text" placeholder="Apps Script Web App URL (.../exec)" />
@@ -1103,10 +1144,45 @@
       document.body.classList.remove("sidebar-open");
     });
 
-    renderSlots();
-    loadDashboardFromDrive(false).catch((err) => {
-      setStatus("Waiting for dashboard_data.csv: " + err.message, "err");
+    // Mode selection: manual upload controls and Drive automation are mutually exclusive.
+    const modePicker = document.getElementById("modePicker");
+    const modeToolbar = document.getElementById("modeToolbar");
+    const manualControls = document.getElementById("manualControls");
+    const autoControls = document.getElementById("autoControls");
+    const currentModeLabel = document.getElementById("currentModeLabel");
+
+    function setWorkMode(mode) {
+      const isManual = mode === "manual";
+      modePicker.hidden = true;
+      modeToolbar.hidden = false;
+      manualControls.hidden = !isManual;
+      autoControls.hidden = isManual;
+      currentModeLabel.textContent = isManual ? "Manual Mode" : "Auto Mode";
+      document.body.dataset.workMode = mode;
+      if (isManual) {
+        setStatus("Manual Mode selected. Choose the required input files and click Build summary (Local).", "ok");
+        renderSlots();
+      } else {
+        setStatus("Auto Mode selected. Loading the latest summary from Google Drive...");
+        loadDashboardFromDrive(false).catch((err) => {
+          setStatus("Could not load dashboard data: " + err.message, "err");
+        });
+      }
+    }
+
+    document.getElementById("autoModeBtn").addEventListener("click", () => setWorkMode("auto"));
+    document.getElementById("manualModeBtn").addEventListener("click", () => setWorkMode("manual"));
+    document.getElementById("changeModeBtn").addEventListener("click", () => {
+      manualControls.hidden = true;
+      autoControls.hidden = true;
+      modeToolbar.hidden = true;
+      modePicker.hidden = false;
+      delete document.body.dataset.workMode;
+      setStatus("Choose Auto Mode or Manual Mode to continue.");
     });
+
+    renderSlots();
+    setStatus("Choose Auto Mode to load data from Google Drive, or Manual Mode to upload files from your computer.");
   </script>
 </body>
 </html>

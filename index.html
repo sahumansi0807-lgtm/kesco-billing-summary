@@ -432,14 +432,161 @@
     }
     @media (max-width:390px) { .kpis{grid-template-columns:1fr 1fr}.theme-btn{min-width:26px;padding:5px}.topbar h1{font-size:15px} }
 
+
+
+    /* KESCo + Genus partner identity marks */
+    .brand-partner-block {
+      display:grid;
+      grid-template-columns:1fr 1px 1fr;
+      align-items:center;
+      column-gap:10px;
+      row-gap:13px;
+      padding:3px 8px 25px;
+    }
+    .partner-logo {
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      color:#fff;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.45px;
+    }
+    .partner-logo img { display:block; object-fit:contain; }
+    .kesco-logo img { width:66px; height:66px; border-radius:3px; background:#ffdf00; }
+    .genus-logo img { width:82px; height:56px; border-radius:3px; background:#fff; }
+    .kesco-logo span { color:#f6d77a; }
+    .genus-logo span { color:#fff; letter-spacing:1.4px; }
+    .partner-divider { height:48px; background:rgba(255,255,255,.2); }
+    .brand-copy {
+      grid-column:1 / -1;
+      text-align:center;
+      padding-top:10px;
+      border-top:1px solid rgba(255,255,255,.13);
+    }
+    .brand-copy strong { font-size:14px; letter-spacing:.2px; }
+    .brand-copy span { font-size:10px; }
+    @media (max-width:760px) {
+      .brand-partner-block { grid-template-columns:1fr 1px 1fr; }
+    }
+  
+    /* Premium Smart Grid / NOC visual treatment */
+    body[data-theme="dark"] {
+      --bg:#080f1b; --card:#121e2e; --text:#e7eef8; --muted:#8fa3bb;
+      --border:#26374c; --navy:#0b1727; --navy-2:#1d5da8;
+      --sec-bg:#1b3049; --tot-bg:#1b2b40; --grand-bg:#40371f;
+      --ok-bg:#123b35; --bad-bg:#48272d; --shadow:0 12px 28px rgba(0,0,0,.24);
+      color-scheme:dark;
+      background:radial-gradient(ellipse at 75% -10%,rgba(28,91,157,.17),transparent 42%),#080f1b;
+    }
+    body[data-theme="dark"] .sidebar {
+      background:linear-gradient(180deg,#101b2b 0%,#080f1a 100%);
+      border-right:1px solid #26364b; box-shadow:8px 0 28px rgba(0,0,0,.24);
+    }
+    body[data-theme="dark"] .brand-copy strong { color:#f0f6ff; }
+    body[data-theme="dark"] .brand-copy span { color:#7f96b2; }
+    body[data-theme="dark"] .nav-link { color:#a8b8cc; border:1px solid transparent; }
+    body[data-theme="dark"] .nav-link:hover,
+    body[data-theme="dark"] .nav-link.active {
+      color:#fff; background:linear-gradient(90deg,rgba(29,100,190,.34),rgba(29,100,190,.08));
+      border-color:rgba(71,142,232,.2);
+    }
+    body[data-theme="dark"] .nav-link.active { box-shadow:inset 3px 0 #3289f5; }
+    body[data-theme="dark"] .nav-icon { color:#5da8ff; }
+    body[data-theme="dark"] header.topbar {
+      background:rgba(12,23,38,.94); border-bottom:1px solid #26374c;
+      box-shadow:0 8px 25px rgba(0,0,0,.18); backdrop-filter:blur(14px);
+    }
+    body[data-theme="dark"] .topbar-title .eyebrow { color:#62a9ff; }
+    body[data-theme="dark"] .topbar h1 { color:#f0f6ff; letter-spacing:.25px; }
+    body[data-theme="dark"] .topbar p { color:#8ea4bd; }
+    body[data-theme="dark"] .as-on-badge {
+      color:#72e0b2; background:rgba(27,166,117,.12); border-color:rgba(53,197,139,.28);
+    }
+    body[data-theme="dark"] .container { max-width:1600px; }
+    body[data-theme="dark"] .section-heading h2 { color:#e9f1fc; }
+    body[data-theme="dark"] .eyebrow { color:#64aaff; }
+    body[data-theme="dark"] .section-hint { color:#8298b2; }
+    body[data-theme="dark"] .kpi,
+    body[data-theme="dark"] .progress-wrap,
+    body[data-theme="dark"] .table-wrap,
+    body[data-theme="dark"] .mode-card,
+    body[data-theme="dark"] .mode-toolbar {
+      background:linear-gradient(145deg,#17263a,#111d2d);
+      border:1px solid #2a3d55; border-radius:12px;
+      box-shadow:0 8px 22px rgba(0,0,0,.16);
+    }
+    body[data-theme="dark"] .kpi { position:relative; overflow:hidden; }
+    body[data-theme="dark"] .kpi:before {
+      content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+      background:linear-gradient(#398df0,#1d5da8);
+    }
+    body[data-theme="dark"] .kpi .label { color:#8fa5bf; letter-spacing:.7px; }
+    body[data-theme="dark"] .kpi .val { color:#eaf3ff; font-size:1.65rem; }
+    body[data-theme="dark"] .kpi .sub { color:#849ab4; }
+    body[data-theme="dark"] .progress-bar-bg { background:#25374d; }
+    body[data-theme="dark"] .progress-bar-fill { background:linear-gradient(90deg,#1678df,#39c6ae); }
+    body[data-theme="dark"] .mode-card-title { color:#eaf3ff; }
+    body[data-theme="dark"] .mode-card-desc { color:#91a5bd; }
+    body[data-theme="dark"] .mode-card-icon { background:#1c3d62; color:#77b7ff; }
+    body[data-theme="dark"] .drop-zone {
+      background:#101d2d; border-color:#35516f; color:#dce9f8;
+    }
+    body[data-theme="dark"] .drop-zone:hover,
+    body[data-theme="dark"] .drop-zone.dragover { background:#142a43; border-color:#398df0; }
+    body[data-theme="dark"] .drop-zone strong { color:#dcecff; }
+    body[data-theme="dark"] .slot { background:#25364b; color:#c5d4e6; }
+    body[data-theme="dark"] .slot.loaded { background:#123c32; color:#71dfb3; }
+    body[data-theme="dark"] .btn-primary { background:linear-gradient(135deg,#287fe0,#1555a0); }
+    body[data-theme="dark"] .btn-secondary { background:#26384e; color:#dce8f6; }
+    body[data-theme="dark"] .btn-ok { background:#16865f; }
+    body[data-theme="dark"] .setup-bar { background:#332b18; border-color:#655020; color:#f8e5a5; }
+    body[data-theme="dark"] input, body[data-theme="dark"] select,
+    body[data-theme="dark"] textarea {
+      background:#0d1928; color:#e5eef9; border-color:#30445c;
+    }
+    body[data-theme="dark"] th {
+      background:#1b3553; color:#dcecff; border-color:#2b4058;
+    }
+    body[data-theme="dark"] td { color:#c7d5e5; border-color:#26384e; }
+    body[data-theme="dark"] tr.sec-row td { background:#1b3550; color:#b9d9ff; }
+    body[data-theme="dark"] tr.tot-row td { background:#1c2d42; color:#e0eaf6; }
+    body[data-theme="dark"] tr.grand-row td { background:#40371f; color:#ffe4a1; }
+    body[data-theme="dark"] tr.data-row:hover td { background:#1b2b40; }
+    body[data-theme="dark"] .pend-link { color:#70b4ff; }
+    body[data-theme="dark"] .note { color:#8298b2; }
+    body[data-theme="dark"] .modal {
+      background:#121f30; color:#e5eef9; border:1px solid #2b4058;
+      box-shadow:0 24px 70px rgba(0,0,0,.55);
+    }
+    body[data-theme="dark"] .modal-head { background:#172d47; }
+    body[data-theme="dark"] .modal-tools { background:#0d1928; border-color:#293d55; }
+    body[data-theme="dark"] .modal-body td { color:#d0dceb; }
+    body[data-theme="dark"] .sidebar-bottom { border-color:#25364a; }
+    body[data-theme="dark"] .theme-btn.active { background:#1d5da8; color:#fff; }
+    @media (max-width:760px) {
+      body[data-theme="dark"] .sidebar { box-shadow:12px 0 35px rgba(0,0,0,.4); }
+    }
+
   </style>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="appSidebar">
-      <div class="brand-block">
-        <div class="brand-mark">K</div>
-        <div class="brand-copy"><strong>KESCo</strong><span>Billing Intelligence</span></div>
+      <div class="brand-block brand-partner-block" aria-label="KESCo and Genus">
+        <div class="partner-logo kesco-logo" title="KESCo">
+          <img alt="KESCo logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Crect width='120' height='140' fill='%23ffdf00'/%3E%3Cpath d='M68 7 L51 37 L70 28 L47 69 L61 62 L39 103 L58 83 L47 119 L83 62 L64 69 L87 34 L69 43 L83 7 Z' fill='%23000'/%3E%3Cpath d='M62 9 Q58 19 57 29 M71 8 Q70 20 66 29 M81 13 Q76 22 70 31' stroke='%23000' stroke-width='3' fill='none'/%3E%3Ctext x='60' y='128' font-size='25' text-anchor='middle' font-family='serif' fill='%23000'%3Eकेस्को%3C/text%3E%3C/svg%3E">
+          <span>KESCo</span>
+        </div>
+        <span class="partner-divider" aria-hidden="true"></span>
+        <div class="partner-logo genus-logo" title="Genus">
+          <img alt="Genus Energizing Lives logo" src="data:image/webp;base64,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">
+          <span>GENUS</span>
+        </div>
+        <div class="brand-copy"><strong>Billing Intelligence</strong><span>Smart Meter Operations</span></div>
       </div>
       <div class="nav-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Main navigation">
@@ -1123,8 +1270,8 @@
       themeButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.themeChoice === choice));
       localStorage.setItem("kesco_theme", choice);
     }
-    const savedTheme = localStorage.getItem("kesco_theme") || "light";
-    applyTheme(["light", "dark", "system"].includes(savedTheme) ? savedTheme : "light");
+    const savedTheme = localStorage.getItem("kesco_theme") || "dark";
+    applyTheme(["light", "dark", "system"].includes(savedTheme) ? savedTheme : "dark");
     themeButtons.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice)));
     if (window.matchMedia) {
       window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {

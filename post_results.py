@@ -16,13 +16,23 @@ def saved_ok(text):
 
 if __name__ == '__main__':
     data = sys.argv[1]
-    url, key = os.environ['APPS_SCRIPT_URL'], os.environ['APPS_SCRIPT_KEY']
-    paths = glob.glob(os.path.join(data, 'dashboard_data.csv')) + glob.glob(os.path.join(data, 'pending_*.csv'))
+    url = os.environ['APPS_SCRIPT_URL'].strip()
+    key = os.environ['APPS_SCRIPT_KEY'].strip()
+    if not url or not key:
+        sys.exit('APPS_SCRIPT_URL or APPS_SCRIPT_KEY is empty')
+
+    paths = sorted(glob.glob(os.path.join(data, 'dashboard_data.csv')) + glob.glob(os.path.join(data, 'pending_*.csv')))
     if not paths:
         sys.exit('No result files found')
+
     files = {os.path.basename(p): open(p, encoding='utf-8').read() for p in paths}
-    req = urllib.request.Request(url, data=json.dumps({'key': key, 'files': files}).encode('utf-8'),
-                                 headers={'Content-Type': 'application/json'})
+    payload = json.dumps({'key': key, 'files': files}).encode('utf-8')
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={'Content-Type': 'application/json'},
+        method='POST',
+    )
     resp = urllib.request.urlopen(req, timeout=300).read().decode('utf-8', 'replace').strip()
     print('Apps Script answered:', resp[:300])
     if not saved_ok(resp):

@@ -1,0 +1,5 @@
+pandas
+openpyxl
+python-calamine
+google-api-python-client
+google-auth

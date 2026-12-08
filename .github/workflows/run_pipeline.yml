@@ -12,6 +12,7 @@ jobs:
       APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
       APPS_SCRIPT_KEY: ${{ secrets.APPS_SCRIPT_KEY }}
       GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
+      DRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
       GDRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
       KESCO_DATA_DIR: downloads
 

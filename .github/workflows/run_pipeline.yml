@@ -14,7 +14,7 @@ jobs:
       GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
       DRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
       GDRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
-      KESCO_DATA_DIR: downloads
+      KESCO_DATA_DIR: data
 
     steps:
       - name: Checkout repository
@@ -36,7 +36,7 @@ jobs:
 
       - name: Fetch files from Google Drive
         run: |
-          python fetch_drive.py
+          python fetch_drive.py "$KESCO_DATA_DIR"
 
       - name: Run KESCo summary calculation
         run: |

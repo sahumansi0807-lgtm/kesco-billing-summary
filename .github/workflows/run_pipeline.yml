@@ -13,6 +13,7 @@ jobs:
       APPS_SCRIPT_KEY: ${{ secrets.APPS_SCRIPT_KEY }}
       GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
       GDRIVE_FOLDER_ID: 1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr
+      KESCO_DATA_DIR: downloads
 
     steps:
       - name: Checkout repository
@@ -32,6 +33,14 @@ jobs:
             pip install pandas openpyxl requests google-api-python-client google-auth
           fi
 
-      - name: Run KESCo summary scripts
+      - name: Fetch files from Google Drive
         run: |
-          python run_summary.py
+          python fetch_drive.py
+
+      - name: Run KESCo summary calculation
+        run: |
+          python run_summary.py "$KESCO_DATA_DIR"
+
+      - name: Post results
+        run: |
+          python post_results.py

@@ -16,7 +16,7 @@ def unwrap_and_parse_json(raw_text: str):
     match = re.match(r"^[a-zA-Z0-9_$.]+\((.*)\);?\s*$", cleaned, flags=re.DOTALL)
     candidate = match.group(1).strip() if match else cleaned
 
-    # Sometimes logs/prefixes appear before JSON object
+    # Extract JSON object if surrounded by extra text
     brace_start = candidate.find("{")
     brace_end = candidate.rfind("}")
     if brace_start != -1 and brace_end != -1 and brace_end > brace_start:
@@ -38,7 +38,7 @@ def is_success_response(raw_text: str, parsed: dict | None) -> bool:
             return False
 
     compact = re.sub(r"\s+", "", (raw_text or "").lower())
-    if '"ok":true' in compact or "ok9filessaved" in compact or "filessaved" in compact:
+    if '"ok":true' in compact or "filessaved" in compact:
         return True
     return False
 
@@ -87,7 +87,7 @@ def main() -> int:
     data_dir = (
         sys.argv[1]
         if len(sys.argv) > 1
-        else os.environ.get("KESCO_DATA_DIR", "output")
+        else os.environ.get("KESCO_DATA_DIR", "data")
     )
     webapp_url = (
         os.environ.get("APPS_SCRIPT_URL")
@@ -100,6 +100,10 @@ def main() -> int:
         or os.environ.get("GAS_SECRET_KEY")
         or os.environ.get("SECRET_KEY")
         or ""
+    ).strip()
+    folder_id = (
+        os.environ.get("DRIVE_FOLDER_ID")
+        or "1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr"
     ).strip()
 
     if not webapp_url:
@@ -124,6 +128,7 @@ def main() -> int:
     payload = {
         "action": "saveFiles",
         "key": secret_key,
+        "folderId": folder_id,
         "files": files_map,
     }
 

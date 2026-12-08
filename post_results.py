@@ -1,73 +1,70 @@
-"""Sends dashboard_data.csv and pending_*.csv in small chunks so POST requests never hit HTTP 413."""
+"""Uploads dashboard_data.csv and pending_*.csv directly to the Drive folder via Drive API."""
 import glob
 import json
 import os
 import sys
-import urllib.error
-import urllib.request
 
-MAX_CHUNK_CHARS = 900_000  # ~0.9 MB per request, safely below Google 413 limits
+from google.oauth2 import service_account
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+SCOPES = ['https://www.googleapis.com/auth/drive']
+DEFAULT_FOLDER_ID = '1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr'
 
 
-def saved_ok(text):
-    t = text.strip()
-    if t.startswith('OK'):
-        return True
+def get_drive_service():
+    raw_key = os.environ.get('GDRIVE_SA_KEY', '').strip()
+    if not raw_key:
+        raise RuntimeError('GDRIVE_SA_KEY is missing or empty')
+
     try:
-        j = json.loads(t)
-    except ValueError:
-        return False
-    return isinstance(j, dict) and (j.get('ok') is True or str(j.get('message', '')).startswith('OK'))
+        sa_info = json.loads(raw_key)
+    except json.JSONDecodeError:
+        sa_info = json.loads(raw_key.replace('\r\n', '\n'))
+
+    creds = service_account.Credentials.from_service_account_info(sa_info, scopes=SCOPES)
+    return build('drive', 'v3', credentials=creds, cache_discovery=False)
 
 
-def split_by_newline(text, limit=MAX_CHUNK_CHARS):
-    if not text:
-        return ['']
-    if len(text) <= limit:
-        return [text]
-    chunks = []
-    start = 0
-    n = len(text)
-    while start < n:
-        end = min(start + limit, n)
-        if end < n:
-            nl = text.rfind('\n', start, end)
-            if nl > start:
-                end = nl + 1
-        chunks.append(text[start:end])
-        start = end
-    return chunks
+def upsert_file(service, folder_id, local_path):
+    name = os.path.basename(local_path)
+    size_bytes = os.path.getsize(local_path)
 
-
-def post_json(url, payload, timeout=300):
-    raw_bytes = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    req = urllib.request.Request(
-        url,
-        data=raw_bytes,
-        headers={
-            'Content-Type': 'application/json; charset=utf-8',
-            'Content-Length': str(len(raw_bytes)),
-        },
-        method='POST',
+    query = (
+        f"'{folder_id}' in parents and name = '{name}' "
+        f"and trashed = false and mimeType != 'application/vnd.google-apps.folder'"
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = resp.read().decode('utf-8', 'replace').strip()
-            return body, len(raw_bytes)
-    except urllib.error.HTTPError as e:
-        err_text = e.read().decode('utf-8', 'replace').strip()
-        raise RuntimeError(f'HTTP {e.code} ({e.reason}) on {len(raw_bytes)} bytes: {err_text[:300]}') from e
+    res = service.files().list(
+        q=query,
+        fields='files(id, name)',
+        supportsAllDrives=True,
+        includeItemsFromAllDrives=True,
+    ).execute()
+    existing = res.get('files', [])
+
+    media = MediaFileUpload(local_path, mimetype='text/csv', resumable=True)
+    if existing:
+        file_id = existing[0]['id']
+        service.files().update(
+            fileId=file_id,
+            media_body=media,
+            supportsAllDrives=True,
+        ).execute()
+        print(f'Updated {name} ({size_bytes} bytes, id={file_id})')
+    else:
+        metadata = {'name': name, 'parents': [folder_id]}
+        created = service.files().create(
+            body=metadata,
+            media_body=media,
+            fields='id',
+            supportsAllDrives=True,
+        ).execute()
+        print(f'Created {name} ({size_bytes} bytes, id={created["id"]})')
 
 
-if __name__ == '__main__':
-    if len(sys.argv) < 2:
-        sys.exit('Usage: python post_results.py <data_dir>')
-
-    data_dir = sys.argv[1]
-    url = os.environ.get('APPS_SCRIPT_URL', '').strip()
-    key = os.environ.get('APPS_SCRIPT_KEY', '').strip()
-    if not url or not key:
-        sys.exit('Missing APPS_SCRIPT_URL or APPS_SCRIPT_KEY')
+def main():
+    data_dir = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('KESCO_DATA_DIR', 'data')
+    folder_id = os.environ.get('DRIVE_FOLDER_ID', DEFAULT_FOLDER_ID).strip()
 
     paths = sorted(
         glob.glob(os.path.join(data_dir, 'dashboard_data.csv'))
@@ -76,28 +73,12 @@ if __name__ == '__main__':
     if not paths:
         sys.exit(f'No result files found in {data_dir}')
 
+    svc = get_drive_service()
     for path in paths:
-        fname = os.path.basename(path)
-        # utf-8-sig strips BOM if present so CSV headers don't get corrupted
-        with open(path, encoding='utf-8-sig', newline='') as fh:
-            content = fh.read()
+        upsert_file(svc, folder_id, path)
 
-        chunks = split_by_newline(content, MAX_CHUNK_CHARS)
-        total_chunks = len(chunks)
+    print(f'OK {len(paths)} files saved to Drive folder {folder_id}.')
 
-        for idx, chunk_text in enumerate(chunks, start=1):
-            payload = {
-                'key': key,
-                'files': {fname: chunk_text},
-                'file': fname,
-                'content': chunk_text,
-                'chunk': idx,
-                'total_chunks': total_chunks,
-                'append': idx > 1,
-            }
-            resp_text, sent_bytes = post_json(url, payload)
-            print(f'{fname} [part {idx}/{total_chunks}, {sent_bytes} bytes] -> {resp_text[:200]}')
-            if not saved_ok(resp_text):
-                sys.exit(f'Failed saving {fname} part {idx}/{total_chunks}: {resp_text[:300]}')
 
-    print('All result files saved in Drive.')
+if __name__ == '__main__':
+    main()

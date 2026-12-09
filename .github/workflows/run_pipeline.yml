@@ -23,40 +23,45 @@ jobs:
 
       DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID || '1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr' }}
 
-      # OAuth credentials for uploading results
+      # Google Drive OAuth 2.0 credentials
       DRIVE_TOKEN_JSON: ${{ secrets.DRIVE_TOKEN_JSON }}
       DRIVE_CREDENTIALS_JSON: ${{ secrets.DRIVE_CREDENTIALS_JSON }}
 
-      # Keep temporarily for fetch_drive.py
-      GDRIVE_SA_KEY: ${{ secrets.GDRIVE_SA_KEY }}
-
+      # Google Apps Script settings
       APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
       APPS_SCRIPT_KEY: ${{ secrets.APPS_SCRIPT_KEY }}
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check the secrets
         run: |
-          for v in DRIVE_TOKEN_JSON DRIVE_CREDENTIALS_JSON GDRIVE_SA_KEY APPS_SCRIPT_URL APPS_SCRIPT_KEY; do
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Check required secrets
+        shell: bash
+        run: |
+          for v in DRIVE_TOKEN_JSON DRIVE_CREDENTIALS_JSON APPS_SCRIPT_URL APPS_SCRIPT_KEY; do
             if [ -z "${!v}" ]; then
-              echo "The secret $v is missing"
+              echo "::error::The secret $v is missing"
               exit 1
             fi
           done
+          echo "All required secrets are configured."
 
-      - name: Download the files from Google Drive
+      - name: Download input files from Google Drive
         run: python fetch_drive.py "$KESCO_DATA_DIR"
 
-      - name: Build the summary and the lists
+      - name: Build summary and lists
         run: python run_summary.py "$KESCO_DATA_DIR"
 
-      - name: Save the results in the Drive folder
+      - name: Save results in Google Drive
         run: python post_results.py "$KESCO_DATA_DIR"
+

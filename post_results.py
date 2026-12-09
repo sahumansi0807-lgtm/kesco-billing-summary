@@ -1,9 +1,10 @@
 
-"""Uploads dashboard_data.csv and pending_*.csv to Google Drive using Gmail OAuth."""
+"""Uploads results to Google Drive and trashes old duplicate input files."""
 
 import glob
 import json
 import os
+import re
 import sys
 
 from google.oauth2.credentials import Credentials
@@ -23,50 +24,37 @@ def get_drive_service():
     if not raw_token:
         raise RuntimeError('DRIVE_TOKEN_JSON is missing or empty')
 
-    try:
-        token_info = json.loads(raw_token)
-    except json.JSONDecodeError as e:
-        raise RuntimeError(f'Invalid DRIVE_TOKEN_JSON: {e}')
+    token_info = json.loads(raw_token)
 
-    # Read OAuth client configuration from GitHub Secret.
     raw_credentials = os.environ.get(
         'DRIVE_CREDENTIALS_JSON', ''
     ).strip()
 
     if raw_credentials:
         client_data = json.loads(raw_credentials)
-
-        # Google Desktop OAuth JSON contains an "installed" section.
         client_config = (
             client_data.get('installed')
             or client_data.get('web')
             or client_data
         )
 
-        # Add client details if they are absent from token.json.
         for key in ('client_id', 'client_secret', 'token_uri'):
             if not token_info.get(key) and client_config.get(key):
                 token_info[key] = client_config[key]
 
     if not token_info.get('refresh_token'):
-        raise RuntimeError(
-            'OAuth refresh_token missing. Regenerate token.json '
-            'with access_type=offline and prompt=consent.'
-        )
+        raise RuntimeError('OAuth refresh_token missing.')
 
     creds = Credentials.from_authorized_user_info(
         token_info,
         scopes=SCOPES
     )
 
-    # Automatically refresh expired access tokens.
     if not creds.valid:
         if creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
-            raise RuntimeError(
-                'OAuth credentials are invalid. Generate a new token.json.'
-            )
+            raise RuntimeError('OAuth credentials are invalid.')
 
     print('Google Drive OAuth authentication successful.')
 
@@ -117,9 +105,7 @@ def upsert_file(service, folder_id, local_path):
             supportsAllDrives=True,
         ).execute()
 
-        print(
-            f'Updated {name} ({size_bytes} bytes, id={file_id})'
-        )
+        print(f'Updated {name} ({size_bytes} bytes)')
 
     else:
         metadata = {
@@ -134,10 +120,118 @@ def upsert_file(service, folder_id, local_path):
             supportsAllDrives=True,
         ).execute()
 
-        print(
-            f'Created {name} ({size_bytes} bytes, '
-            f'id={created["id"]})'
+        print(f'Created {name} ({size_bytes} bytes)')
+
+
+def is_cleanup_target(name):
+    """Only WC, LTCT, HTCT and MCO_SYNC files."""
+
+    stem = os.path.splitext(name)[0].strip().lower()
+
+    stem = re.sub(r'[\s\-]+', '_', stem)
+
+    patterns = [
+        r'^wc_\d',
+        r'^ltct_\d',
+        r'^htct_\d',
+        r'^mco_sync(?:_|$|\d)'
+    ]
+
+    return any(re.search(p, stem) for p in patterns)
+
+
+def cleanup_old_input_duplicates(service, folder_id):
+    """
+    Keep the newest file for each exact filename.
+    Move older duplicates of allowed categories to Drive Trash.
+    """
+
+    print('\nChecking old duplicate input files...')
+
+    all_files = []
+    page_token = None
+
+    while True:
+        response = service.files().list(
+            q=(
+                f"'{folder_id}' in parents "
+                "and trashed = false "
+                "and mimeType != "
+                "'application/vnd.google-apps.folder'"
+            ),
+            fields=(
+                'nextPageToken, '
+                'files(id, name, mimeType, modifiedTime)'
+            ),
+            pageSize=200,
+            pageToken=page_token,
+            supportsAllDrives=True,
+            includeItemsFromAllDrives=True
+        ).execute()
+
+        all_files.extend(response.get('files', []))
+        page_token = response.get('nextPageToken')
+
+        if not page_token:
+            break
+
+    groups = {}
+
+    for f in all_files:
+        name = f.get('name', '')
+
+        if not is_cleanup_target(name):
+            continue
+
+        if f.get('mimeType', '').startswith(
+            'application/vnd.google-apps'
+        ):
+            continue
+
+        key = name.lower()
+        groups.setdefault(key, []).append(f)
+
+    deleted_count = 0
+
+    for name, duplicates in groups.items():
+
+        if len(duplicates) <= 1:
+            continue
+
+        # Latest modified file will be retained.
+        # In case of equal timestamps, first listed file is retained.
+        latest = max(
+            duplicates,
+            key=lambda f: f.get('modifiedTime', '')
         )
+
+        print(
+            f'\nKeeping latest: {latest["name"]} '
+            f'(modified: {latest.get("modifiedTime", "unknown")})'
+        )
+
+        for old_file in duplicates:
+            if old_file['id'] == latest['id']:
+                continue
+
+            service.files().update(
+                fileId=old_file['id'],
+                body={'trashed': True},
+                supportsAllDrives=True
+            ).execute()
+
+            deleted_count += 1
+
+            print(
+                f'Old duplicate moved to Trash: '
+                f'{old_file["name"]} '
+                f'(id={old_file["id"]})'
+            )
+
+    print(
+        f'\nDuplicate cleanup complete. '
+        f'{deleted_count} old files moved to Drive Trash.'
+    )
 
 
 def main():
@@ -163,8 +257,16 @@ def main():
     try:
         svc = get_drive_service()
 
+        # Step 1: Save all output files successfully.
         for path in paths:
             upsert_file(svc, folder_id, path)
+
+        print(
+            f'\nOK: {len(paths)} result files saved to Drive.'
+        )
+
+        # Step 2: Only after successful uploads, clean old duplicates.
+        cleanup_old_input_duplicates(svc, folder_id)
 
     except HttpError as e:
         sys.exit(
@@ -172,9 +274,7 @@ def main():
             f'{e._get_reason()}'
         )
 
-    print(
-        f'OK {len(paths)} files saved to Drive folder {folder_id}.'
-    )
+    print('\nPipeline Drive upload and cleanup completed successfully.')
 
 
 if __name__ == '__main__':

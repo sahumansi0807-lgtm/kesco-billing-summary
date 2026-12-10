@@ -5,572 +5,332 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KESCo Billing Summary</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --navy: #0b2545;
-      --navy-2: #13315c;
-      --gold: #eab308;
-      --bg: #f1f5f9;
+      color-scheme: light;
+      --navy: #102b4e;
+      --navy-2: #173d68;
+      --gold: #d6a72c;
+      --bg: #f3f6fb;
       --card: #ffffff;
-      --text: #0f172a;
+      --text: #17263b;
       --muted: #64748b;
-      --border: #cbd5e1;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --sec-bg: #dbeafe;
-      --tot-bg: #e2e8f0;
-      --grand-bg: #fef08a;
-      --bad: #b91c1c;
-      --bad-bg: #fee2e2;
+      --border: #dce4ee;
+      --ok: #16845b;
+      --ok-bg: #dff5eb;
+      --sec-bg: #e8f0fa;
+      --tot-bg: #e9eef5;
+      --grand-bg: #fff3cd;
+      --bad: #b42318;
+      --bad-bg: #fee4e2;
+      --surface-2: #f8fafc;
+      --shadow: 0 8px 24px rgba(16, 43, 78, 0.06);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
+      font-size: 14px;
       line-height: 1.45;
     }
-    header {
-      background: linear-gradient(135deg, var(--navy), var(--navy-2));
-      color: #fff;
-      padding: 16px 26px;
-      border-bottom: 4px solid var(--gold);
+
+    .app-shell { min-height: 100vh; }
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 248px;
+      z-index: 30;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      padding: 22px 15px 16px;
+      color: #eaf1fb;
+      background: linear-gradient(180deg, #102b4e 0%, #0b203b 100%);
+      box-shadow: 5px 0 22px rgba(9, 30, 55, 0.12);
+    }
+    .brand-partner-block {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      align-items: center;
+      column-gap: 10px;
+      row-gap: 13px;
+      padding: 3px 8px 25px;
+    }
+    .partner-logo {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.45px;
+    }
+    .partner-logo img { display: block; object-fit: contain; }
+    .kesco-logo img { width: 66px; height: 66px; border-radius: 3px; background: #ffdf00; }
+    .genus-logo img { width: 82px; height: 56px; border-radius: 3px; background: #fff; }
+    .kesco-logo span { color: #f6d77a; }
+    .genus-logo span { color: #fff; letter-spacing: 1.4px; }
+    .partner-divider { height: 48px; background: rgba(255, 255, 255, 0.2); }
+    .brand-copy {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.13);
+    }
+    .brand-copy strong { display: block; font-size: 14px; letter-spacing: 0.2px; }
+    .brand-copy span { display: block; margin-top: 2px; color: #a9bdd5; font-size: 10px; }
+
+    .nav-caption {
+      padding: 0 12px 9px;
+      color: #829bb8;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.25px;
+    }
+    .side-nav { display: grid; gap: 5px; }
+    .nav-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 9px;
+      color: #c7d5e6;
+      background: transparent;
+      text-decoration: none;
+      text-align: left;
+      font: 600 13px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255, 255, 255, 0.11); }
+    .nav-link.active { box-shadow: inset 3px 0 #e2b844; }
+    .nav-icon { width: 19px; text-align: center; font-size: 17px; color: #e2b844; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 15px 10px 2px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: #9fb2c9;
+      font-size: 11px;
+    }
+    .sidebar-status { display: flex; align-items: center; gap: 8px; }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #35c58b;
+      box-shadow: 0 0 0 4px rgba(53, 197, 139, 0.12);
+    }
+    .sidebar-version { margin: 9px 0 0 15px; color: #7189a6; }
+
+    .main-shell { min-height: 100vh; margin-left: 248px; }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 18px;
+      padding: 16px 30px;
+      color: #fff;
+      background: linear-gradient(110deg, #102b4e, #173d68);
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 4px 18px rgba(16, 43, 78, 0.12);
     }
-    header h1 { font-size: 1.35rem; font-weight: 700; }
-    header p { font-size: 0.83rem; color: #cbd5e1; margin-top: 2px; }
+    .topbar-title .eyebrow { color: #d7b85e; }
+    .topbar h1 { font-size: 21px; letter-spacing: 0.1px; }
+    .topbar p { color: #c4d2e3; font-size: 12px; margin-top: 3px; }
+    .topbar-tools { display: flex; align-items: center; gap: 12px; }
     .as-on-badge {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 11px;
       font-weight: 600;
-      color: #fef08a;
+      color: #f6d77a;
     }
-
-    .container { max-width: 1460px; margin: 18px auto; padding: 0 18px 44px; }
-
-
-    .mode-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:14px 0 8px; }
-    .mode-card { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-height:168px; padding:19px; text-align:left; border:1px solid var(--border); border-radius:12px; background:var(--card); color:var(--text); box-shadow:var(--shadow,0 2px 8px rgba(15,23,42,.05)); }
-    .mode-card:hover { border-color:var(--navy-2); transform:translateY(-1px); }
-    .mode-card-icon { display:grid; place-items:center; width:36px; height:36px; border-radius:9px; background:var(--sec-bg); color:var(--navy-2); font-size:21px; }
-    .mode-card-title { font-size:1rem; font-weight:800; color:var(--navy); }
-    .mode-card-desc { color:var(--muted); font-size:.82rem; font-weight:400; line-height:1.5; }
-    .mode-card-action { margin-top:auto; color:var(--navy-2); font-size:.82rem; font-weight:800; }
-    .mode-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0; padding:10px 13px; border:1px solid var(--border); border-radius:9px; background:var(--card); }
-    .mode-toolbar[hidden], #manualControls[hidden], #autoControls[hidden] { display:none !important; }
-    .mode-current-label { display:block; color:var(--muted); font-size:.66rem; font-weight:800; letter-spacing:.08em; }
-    #currentModeLabel { display:block; color:var(--navy); font-size:.92rem; }
-    body[data-theme="dark"] .mode-card-title, body[data-theme="dark"] .mode-card-action, body[data-theme="dark"] #currentModeLabel { color:#d7e7fb; }
-    body[data-theme="dark"] .mode-card-icon { background:#263f5c; color:#d7e7fb; }
-    @media (max-width:640px) { .mode-picker { grid-template-columns:1fr; } .mode-card { min-height:145px; } }
-    .drop-zone {
-      background: var(--card);
-      border: 2px dashed #94a3b8;
+    .theme-switch {
+      display: flex;
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 10px;
-      padding: 16px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: rgba(255, 255, 255, 0.09);
     }
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--navy-2);
-      background: #eff6ff;
-    }
-    .drop-zone strong { color: var(--navy); font-size: 0.96rem; }
-    .drop-zone small { display: block; color: var(--muted); margin-top: 3px; }
-
-    .slots {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 10px;
-    }
-    .slot {
-      font-size: 0.75rem;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: #e2e8f0;
-      color: #334155;
-      font-weight: 600;
-    }
-    .slot.loaded { background: var(--ok-bg); color: var(--ok); }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 12px;
-      align-items: center;
-    }
-    button {
-      border: none;
+    .theme-btn {
+      min-width: 30px;
+      padding: 5px 7px;
+      color: #d9e5f2;
+      background: transparent;
+      border: 0;
       border-radius: 7px;
-      padding: 8px 15px;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 14px;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
     }
-    button:hover:not(:disabled) { opacity: 0.92; }
-    button:active:not(:disabled) { transform: scale(0.99); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--navy-2); color: #fff; }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-ok { background: var(--ok); color: #fff; }
+    .theme-btn.active { color: #102b4e; background: #f5d77e; font-weight: 700; }
+    .mobile-menu-btn { display: none; color: #fff; background: rgba(255, 255, 255, 0.12); border: 0; border-radius: 7px; cursor: pointer; }
 
-    .status-box {
-      margin-top: 10px;
-      font-size: 0.86rem;
-      color: var(--muted);
-      min-height: 20px;
+    .container { max-width: none; margin: 0; padding: 24px 28px 48px; }
+    .content-section { margin: 0 0 22px; }
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 12px;
+      margin: 0 0 12px;
     }
-    .status-box.err { color: var(--bad); font-weight: 600; }
-    .status-box.ok { color: var(--ok); font-weight: 600; }
-
-    .setup-bar {
-      display: none;
-      margin-top: 10px;
-      padding: 12px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 8px;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .setup-bar.show { display: flex; }
-    .setup-bar input {
-      flex: 1 1 280px;
-      padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.84rem;
-    }
+    .section-heading h2 { margin-top: 3px; color: var(--text); font-size: 17px; font-weight: 750; }
+    .eyebrow { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; }
+    .section-hint { color: var(--muted); font-size: 11px; }
 
     .kpis {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 11px;
-      margin-top: 16px;
+      gap: 12px;
     }
     .kpi {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 13px 15px;
-      transition: transform 0.12s, box-shadow 0.12s;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: var(--shadow);
     }
     .kpi.clickable { cursor: pointer; }
-    .kpi.clickable:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
-      border-color: var(--navy-2);
-    }
+    .kpi.clickable:hover { border-color: var(--gold); box-shadow: 0 9px 22px rgba(16, 43, 78, 0.1); }
     .kpi .label {
-      font-size: 0.74rem;
+      font-size: 10px;
       color: var(--muted);
       text-transform: uppercase;
-      font-weight: 700;
-      letter-spacing: 0.3px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
     }
-    .kpi .val { font-size: 1.45rem; font-weight: 700; color: var(--navy); margin-top: 3px; }
-    .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .kpi-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .kpi .val { font-size: 1.55rem; font-weight: 750; color: var(--navy-2); }
+    .kpi-pct {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .progress-wrap {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 11px 15px;
-      margin-top: 11px;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-top: 12px;
     }
     .progress-bar-bg {
-      height: 10px;
-      background: #e2e8f0;
+      height: 11px;
+      background: var(--tot-bg);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 6px;
+      margin-top: 7px;
     }
     .progress-bar-fill {
       height: 100%;
-      width: 0%;
-      background: var(--ok);
+      width: 97%;
+      background: linear-gradient(90deg, #16845b, #35b982);
       transition: width 0.35s ease;
     }
 
     .table-wrap {
-      margin-top: 16px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       overflow-x: auto;
+      box-shadow: var(--shadow);
     }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.83rem;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td {
-      padding: 8px 10px;
-      border: 1px solid #e2e8f0;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
       text-align: center;
       white-space: nowrap;
     }
-    th {
-      background: var(--navy);
-      color: #fff;
-      font-weight: 600;
-      position: sticky;
-      top: 0;
-      z-index: 2;
-    }
+    th { background: var(--navy); color: #fff; font-weight: 600; position: sticky; top: 0; }
     td:first-child, th:first-child { text-align: left; font-weight: 600; }
+    tr.sec-row td { background: var(--sec-bg); color: var(--navy); font-weight: 700; }
+    tr.tot-row td { background: var(--tot-bg); font-weight: 700; }
+    tr.grand-row td { background: var(--grand-bg); color: #991b1b; font-weight: 800; }
+    tr.data-row:hover td { background: var(--sec-bg); }
 
-    tr.sec-row td {
-      background: var(--sec-bg);
-      color: var(--navy);
-      font-weight: 700;
-      text-align: center;
-      letter-spacing: 0.4px;
+    .charts-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
     }
-    tr.tot-row td {
-      background: var(--tot-bg);
-      font-weight: 700;
+    @media (max-width: 1020px) {
+      .charts-3 { grid-template-columns: 1fr; }
     }
-    tr.grand-row td {
-      background: var(--grand-bg);
-      color: #991b1b;
-      font-weight: 800;
-      font-size: 0.86rem;
-    }
-    tr.data-row:hover td { background: #f8fafc; }
-
-    .neg { color: var(--bad) !important; font-weight: 700; }
-    .pend-link {
-      color: #1d4ed8;
-      text-decoration: underline;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .pend-link:hover { color: #1e3a8a; }
-
-    .note {
-      margin-top: 12px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* Modal for pending_*.csv drilldown */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 920px;
-      max-height: 86vh;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
-    }
-    .modal-head {
-      background: var(--navy);
-      color: #fff;
-      padding: 13px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .modal-head h3 { font-size: 1rem; }
-    .modal-tools {
-      padding: 10px 16px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-    .modal-tools input, .modal-tools select {
-      padding: 6px 10px;
+    .chart-card {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.84rem;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: var(--shadow);
     }
-    .modal-body {
-      overflow: auto;
-      padding: 0;
-      flex: 1;
-    }
-    .modal-body table th { background: #334155; }
-  
-    /* KESCo enterprise redesign: navy corporate shell + light/dark/system themes */
-    :root {
-      color-scheme: light;
-      --navy:#102b4e; --navy-2:#173d68; --gold:#d6a72c;
-      --bg:#f3f6fb; --card:#ffffff; --text:#17263b; --muted:#64748b;
-      --border:#dce4ee; --ok:#16845b; --ok-bg:#dff5eb;
-      --sec-bg:#e8f0fa; --tot-bg:#e9eef5; --grand-bg:#fff3cd;
-      --bad:#b42318; --bad-bg:#fee4e2; --surface-2:#f8fafc;
-      --shadow:0 8px 24px rgba(16,43,78,.06);
-    }
-    html { scroll-behavior:smooth; scroll-padding-top:88px; }
-    body { background:var(--bg); color:var(--text); font-size:14px; }
-    .app-shell { min-height:100vh; }
-    .sidebar { position:fixed; inset:0 auto 0 0; width:248px; z-index:30; display:flex; flex-direction:column; padding:22px 15px 16px; color:#eaf1fb; background:linear-gradient(180deg,#102b4e 0%,#0b203b 100%); box-shadow:5px 0 22px rgba(9,30,55,.12); }
-    .brand-block { display:flex; align-items:center; gap:11px; padding:3px 10px 28px; }
-    .brand-mark { width:39px; height:39px; border-radius:12px; display:grid; place-items:center; color:#102b4e; background:linear-gradient(145deg,#f6d77a,#d5a72c); font-weight:900; font-size:21px; }
-    .brand-copy strong { display:block; font-size:17px; letter-spacing:.2px; }
-    .brand-copy span { display:block; margin-top:2px; color:#a9bdd5; font-size:11px; }
-    .nav-caption { padding:0 12px 9px; color:#829bb8; font-size:10px; font-weight:800; letter-spacing:1.25px; }
-    .side-nav { display:grid; gap:5px; }
-    .nav-link { width:100%; display:flex; align-items:center; gap:12px; padding:11px 12px; border:0; border-radius:9px; color:#c7d5e6; background:transparent; text-decoration:none; text-align:left; font:600 13px "Segoe UI",system-ui,sans-serif; cursor:pointer; }
-    .nav-link:hover,.nav-link.active { color:#fff; background:rgba(255,255,255,.11); }
-    .nav-link.active { box-shadow:inset 3px 0 #e2b844; }
-    .nav-icon { width:19px; text-align:center; font-size:17px; color:#e2b844; }
-    .sidebar-bottom { margin-top:auto; padding:15px 10px 2px; border-top:1px solid rgba(255,255,255,.12); color:#9fb2c9; font-size:11px; }
-    .sidebar-status { display:flex; align-items:center; gap:8px; }
-    .status-dot { width:7px; height:7px; border-radius:50%; background:#35c58b; box-shadow:0 0 0 4px rgba(53,197,139,.12); }
-    .sidebar-version { margin:9px 0 0 15px; color:#7189a6; }
-    .main-shell { min-height:100vh; margin-left:248px; }
-    header.topbar { position:sticky; top:0; z-index:20; display:flex; justify-content:space-between; align-items:center; gap:18px; padding:16px 30px; color:#fff; background:linear-gradient(110deg,#102b4e,#173d68); border:0; border-bottom:3px solid var(--gold); box-shadow:0 4px 18px rgba(16,43,78,.12); }
-    .topbar-title .eyebrow { color:#d7b85e; }
-    .topbar h1 { font-size:21px; letter-spacing:.1px; }
-    .topbar p { color:#c4d2e3; font-size:12px; margin-top:3px; }
-    .topbar-tools { display:flex; align-items:center; gap:12px; }
-    .as-on-badge { color:#f6d77a; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.2); font-size:11px; }
-    .theme-switch { display:flex; padding:3px; gap:2px; border:1px solid rgba(255,255,255,.2); border-radius:10px; background:rgba(255,255,255,.09); }
-    .theme-btn { min-width:30px; padding:5px 7px; color:#d9e5f2; background:transparent; border-radius:7px; font-size:15px; }
-    .theme-btn.active { color:#102b4e; background:#f5d77e; }
-    .mobile-menu-btn { display:none; color:#fff; background:rgba(255,255,255,.12); }
-    .container { max-width:none; margin:0; padding:24px 28px 48px; }
-    .content-section { margin:0 0 22px; }
-    .section-heading { display:flex; justify-content:space-between; align-items:end; gap:12px; margin:0 0 12px; }
-    .section-heading h2 { margin-top:3px; color:var(--text); font-size:17px; font-weight:750; }
-    .eyebrow { color:var(--muted); font-size:10px; font-weight:800; letter-spacing:1.1px; }
-    .section-hint { color:var(--muted); font-size:11px; }
-    .drop-zone { padding:20px; border:1px dashed #9aabc0; background:var(--card); border-radius:12px; box-shadow:var(--shadow); }
-    .drop-zone strong { color:var(--navy-2); }
-    .drop-zone:hover,.drop-zone.dragover { background:var(--sec-bg); }
-    .slot { border:1px solid var(--border); background:var(--surface-2); color:var(--muted); }
-    .slot.loaded { background:var(--ok-bg); color:var(--ok); border-color:transparent; }
-    .actions { gap:8px; margin-top:13px; }
-    button { border-radius:8px; padding:9px 13px; font-size:12px; }
-    .btn-primary { background:var(--navy-2); color:#fff; }
-    .btn-secondary { background:var(--tot-bg); color:var(--text); }
-    .btn-ok { background:var(--ok); color:#fff; }
-    .setup-bar { background:var(--surface-2); border-color:var(--border); }
-    .setup-bar input,.modal-tools input,.modal-tools select { color:var(--text); background:var(--card); border-color:var(--border); }
-    .status-box { margin:12px 0 17px; padding:9px 12px; border-radius:8px; background:var(--card); border:1px solid var(--border); }
-    .status-box:empty { display:none; }
-    .kpis { grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:12px; margin-top:0; }
-    .kpi { border:1px solid var(--border); border-radius:12px; padding:15px; box-shadow:var(--shadow); }
-    .kpi .label { font-size:10px; letter-spacing:.7px; }
-    .kpi .val { color:var(--navy-2); font-size:25px; }
-    .kpi .sub { font-size:11px; }
-    .kpi.clickable:hover { border-color:var(--gold); box-shadow:0 9px 22px rgba(16,43,78,.1); }
-    .progress-wrap { border-radius:12px; padding:15px; box-shadow:var(--shadow); }
-    .progress-bar-bg { background:var(--tot-bg); height:11px; }
-    .progress-bar-fill { background:linear-gradient(90deg,#16845b,#35b982); }
-    .table-wrap { margin-top:0; border-radius:12px; box-shadow:var(--shadow); }
-    table { font-size:12px; }
-    th,td { padding:9px 10px; border-color:var(--border); }
-    th { background:var(--navy); }
-    tr.data-row:hover td { background:var(--sec-bg); }
-    .note { margin:12px 2px 0; }
-    .modal { color:#17263b; background:#fff; border-radius:14px; }
-    .modal-head { background:var(--navy); }
-    .modal-tools { background:#f3f6fb; }
-    .modal-body table th { background:#173d68; }
-    body[data-theme="dark"] { color-scheme:dark; --bg:#0b1422; --card:#142238; --text:#e6edf6; --muted:#9aacc2; --border:#2a3c55; --surface-2:#101d30; --sec-bg:#203651; --tot-bg:#24364d; --grand-bg:#493d20; --ok-bg:#123c32; --bad-bg:#482725; --navy-2:#315a88; --shadow:0 8px 24px rgba(0,0,0,.18); }
-    body[data-theme="dark"] .sidebar { background:linear-gradient(180deg,#081525,#060f1c); }
-    body[data-theme="dark"] .drop-zone { border-color:#405875; }
-    body[data-theme="dark"] .drop-zone strong,body[data-theme="dark"] .kpi .val { color:#c6dcf7; }
-    body[data-theme="dark"] .kpi,body[data-theme="dark"] .progress-wrap,body[data-theme="dark"] .table-wrap,body[data-theme="dark"] .status-box { background:var(--card); }
-    body[data-theme="dark"] th { background:#203d60; }
-    body[data-theme="dark"] td { color:var(--text); }
-    body[data-theme="dark"] tr.sec-row td { color:#d6e6fa; }
-    body[data-theme="dark"] tr.grand-row td { color:#ffe3a0; }
-    body[data-theme="dark"] .modal { background:#142238; color:#e6edf6; }
-    body[data-theme="dark"] .modal-tools { background:#101d30; }
-    body[data-theme="dark"] .modal-tools input,body[data-theme="dark"] .modal-tools select { background:#142238; color:#e6edf6; }
-    body[data-theme="dark"] .modal-body td { color:#e6edf6; }
-    @media (max-width:1050px) { .sidebar{width:218px}.main-shell{margin-left:218px}.container{padding:20px}.topbar{padding:14px 20px} }
-    @media (max-width:760px) {
-      .sidebar { transform:translateX(-100%); transition:transform .22s ease; width:260px; }
-      body.sidebar-open .sidebar { transform:translateX(0); }
-      .main-shell { margin-left:0; }
-      header.topbar { padding:13px 15px; }
-      .topbar h1 { font-size:17px; }
-      .topbar p { display:none; }
-      .topbar-tools { gap:7px; }
-      .mobile-menu-btn { display:inline-block; padding:7px 10px; }
-      .container { padding:17px 13px 35px; }
-      .section-heading { align-items:start; flex-direction:column; gap:3px; }
-      .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-      .kpi { padding:12px; }
-      .kpi .val { font-size:21px; }
-      .as-on-badge { display:none; }
-      .actions button { flex:1 1 145px; }
-    }
-    @media (max-width:390px) { .kpis{grid-template-columns:1fr 1fr}.theme-btn{min-width:26px;padding:5px}.topbar h1{font-size:15px} }
+    .chart-card h3 { font-size: 14px; font-weight: 700; color: var(--text); }
+    .chart-card small { display: block; color: var(--muted); font-size: 11px; margin: 2px 0 10px; }
+    .chart-canvas-box { position: relative; height: 240px; }
 
-
-
-    /* KESCo + Genus partner identity marks */
-    .brand-partner-block {
-      display:grid;
-      grid-template-columns:1fr 1px 1fr;
-      align-items:center;
-      column-gap:10px;
-      row-gap:13px;
-      padding:3px 8px 25px;
-    }
-    .partner-logo {
-      min-width:0;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      gap:5px;
-      color:#fff;
-      font-size:12px;
-      font-weight:900;
-      letter-spacing:.45px;
-    }
-    .partner-logo img { display:block; object-fit:contain; }
-    .kesco-logo img { width:66px; height:66px; border-radius:3px; background:#ffdf00; }
-    .genus-logo img { width:82px; height:56px; border-radius:3px; background:#fff; }
-    .kesco-logo span { color:#f6d77a; }
-    .genus-logo span { color:#fff; letter-spacing:1.4px; }
-    .partner-divider { height:48px; background:rgba(255,255,255,.2); }
-    .brand-copy {
-      grid-column:1 / -1;
-      text-align:center;
-      padding-top:10px;
-      border-top:1px solid rgba(255,255,255,.13);
-    }
-    .brand-copy strong { font-size:14px; letter-spacing:.2px; }
-    .brand-copy span { font-size:10px; }
-    @media (max-width:760px) {
-      .brand-partner-block { grid-template-columns:1fr 1px 1fr; }
-    }
-  
-    /* Premium Smart Grid / NOC visual treatment */
     body[data-theme="dark"] {
-      --bg:#080f1b; --card:#121e2e; --text:#e7eef8; --muted:#8fa3bb;
-      --border:#26374c; --navy:#0b1727; --navy-2:#1d5da8;
-      --sec-bg:#1b3049; --tot-bg:#1b2b40; --grand-bg:#40371f;
-      --ok-bg:#123b35; --bad-bg:#48272d; --shadow:0 12px 28px rgba(0,0,0,.24);
-      color-scheme:dark;
-      background:radial-gradient(ellipse at 75% -10%,rgba(28,91,157,.17),transparent 42%),#080f1b;
+      color-scheme: dark;
+      --bg: #080f1b;
+      --card: #121e2e;
+      --text: #e7eef8;
+      --muted: #8fa3bb;
+      --border: #26374c;
+      --navy: #0b1727;
+      --navy-2: #1d5da8;
+      --sec-bg: #1b3049;
+      --tot-bg: #1b2b40;
+      --grand-bg: #40371f;
+      --ok-bg: #123b35;
+      --bad-bg: #48272d;
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
     }
-    body[data-theme="dark"] .sidebar {
-      background:linear-gradient(180deg,#101b2b 0%,#080f1a 100%);
-      border-right:1px solid #26364b; box-shadow:8px 0 28px rgba(0,0,0,.24);
-    }
-    body[data-theme="dark"] .brand-copy strong { color:#f0f6ff; }
-    body[data-theme="dark"] .brand-copy span { color:#7f96b2; }
-    body[data-theme="dark"] .nav-link { color:#a8b8cc; border:1px solid transparent; }
-    body[data-theme="dark"] .nav-link:hover,
-    body[data-theme="dark"] .nav-link.active {
-      color:#fff; background:linear-gradient(90deg,rgba(29,100,190,.34),rgba(29,100,190,.08));
-      border-color:rgba(71,142,232,.2);
-    }
-    body[data-theme="dark"] .nav-link.active { box-shadow:inset 3px 0 #3289f5; }
-    body[data-theme="dark"] .nav-icon { color:#5da8ff; }
-    body[data-theme="dark"] header.topbar {
-      background:rgba(12,23,38,.94); border-bottom:1px solid #26374c;
-      box-shadow:0 8px 25px rgba(0,0,0,.18); backdrop-filter:blur(14px);
-    }
-    body[data-theme="dark"] .topbar-title .eyebrow { color:#62a9ff; }
-    body[data-theme="dark"] .topbar h1 { color:#f0f6ff; letter-spacing:.25px; }
-    body[data-theme="dark"] .topbar p { color:#8ea4bd; }
-    body[data-theme="dark"] .as-on-badge {
-      color:#72e0b2; background:rgba(27,166,117,.12); border-color:rgba(53,197,139,.28);
-    }
-    body[data-theme="dark"] .container { max-width:1600px; }
-    body[data-theme="dark"] .section-heading h2 { color:#e9f1fc; }
-    body[data-theme="dark"] .eyebrow { color:#64aaff; }
-    body[data-theme="dark"] .section-hint { color:#8298b2; }
-    body[data-theme="dark"] .kpi,
-    body[data-theme="dark"] .progress-wrap,
-    body[data-theme="dark"] .table-wrap,
-    body[data-theme="dark"] .mode-card,
-    body[data-theme="dark"] .mode-toolbar {
-      background:linear-gradient(145deg,#17263a,#111d2d);
-      border:1px solid #2a3d55; border-radius:12px;
-      box-shadow:0 8px 22px rgba(0,0,0,.16);
-    }
-    body[data-theme="dark"] .kpi { position:relative; overflow:hidden; }
-    body[data-theme="dark"] .kpi:before {
-      content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
-      background:linear-gradient(#398df0,#1d5da8);
-    }
-    body[data-theme="dark"] .kpi .label { color:#8fa5bf; letter-spacing:.7px; }
-    body[data-theme="dark"] .kpi .val { color:#eaf3ff; font-size:1.65rem; }
-    body[data-theme="dark"] .kpi .sub { color:#849ab4; }
-    body[data-theme="dark"] .progress-bar-bg { background:#25374d; }
-    body[data-theme="dark"] .progress-bar-fill { background:linear-gradient(90deg,#1678df,#39c6ae); }
-    body[data-theme="dark"] .mode-card-title { color:#eaf3ff; }
-    body[data-theme="dark"] .mode-card-desc { color:#91a5bd; }
-    body[data-theme="dark"] .mode-card-icon { background:#1c3d62; color:#77b7ff; }
-    body[data-theme="dark"] .drop-zone {
-      background:#101d2d; border-color:#35516f; color:#dce9f8;
-    }
-    body[data-theme="dark"] .drop-zone:hover,
-    body[data-theme="dark"] .drop-zone.dragover { background:#142a43; border-color:#398df0; }
-    body[data-theme="dark"] .drop-zone strong { color:#dcecff; }
-    body[data-theme="dark"] .slot { background:#25364b; color:#c5d4e6; }
-    body[data-theme="dark"] .slot.loaded { background:#123c32; color:#71dfb3; }
-    body[data-theme="dark"] .btn-primary { background:linear-gradient(135deg,#287fe0,#1555a0); }
-    body[data-theme="dark"] .btn-secondary { background:#26384e; color:#dce8f6; }
-    body[data-theme="dark"] .btn-ok { background:#16865f; }
-    body[data-theme="dark"] .setup-bar { background:#332b18; border-color:#655020; color:#f8e5a5; }
-    body[data-theme="dark"] input, body[data-theme="dark"] select,
-    body[data-theme="dark"] textarea {
-      background:#0d1928; color:#e5eef9; border-color:#30445c;
-    }
-    body[data-theme="dark"] th {
-      background:#1b3553; color:#dcecff; border-color:#2b4058;
-    }
-    body[data-theme="dark"] td { color:#c7d5e5; border-color:#26384e; }
-    body[data-theme="dark"] tr.sec-row td { background:#1b3550; color:#b9d9ff; }
-    body[data-theme="dark"] tr.tot-row td { background:#1c2d42; color:#e0eaf6; }
-    body[data-theme="dark"] tr.grand-row td { background:#40371f; color:#ffe4a1; }
-    body[data-theme="dark"] tr.data-row:hover td { background:#1b2b40; }
-    body[data-theme="dark"] .pend-link { color:#70b4ff; }
-    body[data-theme="dark"] .note { color:#8298b2; }
-    body[data-theme="dark"] .modal {
-      background:#121f30; color:#e5eef9; border:1px solid #2b4058;
-      box-shadow:0 24px 70px rgba(0,0,0,.55);
-    }
-    body[data-theme="dark"] .modal-head { background:#172d47; }
-    body[data-theme="dark"] .modal-tools { background:#0d1928; border-color:#293d55; }
-    body[data-theme="dark"] .modal-body td { color:#d0dceb; }
-    body[data-theme="dark"] .sidebar-bottom { border-color:#25364a; }
-    body[data-theme="dark"] .theme-btn.active { background:#1d5da8; color:#fff; }
-    @media (max-width:760px) {
-      body[data-theme="dark"] .sidebar { box-shadow:12px 0 35px rgba(0,0,0,.4); }
-    }
+    body[data-theme="dark"] .kpi .val { color: #eaf3ff; }
+    body[data-theme="dark"] .kpi-pct { background: #123b35; color: #71dfb3; }
+    body[data-theme="dark"] th { background: #1b3553; color: #dcecff; }
+    body[data-theme="dark"] tr.sec-row td { background: #1b3550; color: #b9d9ff; }
+    body[data-theme="dark"] tr.grand-row td { background: #40371f; color: #ffe4a1; }
 
+    @media (max-width: 1050px) {
+      .sidebar { width: 218px; }
+      .main-shell { margin-left: 218px; }
+      .container { padding: 20px; }
+      header.topbar { padding: 14px 20px; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { transform: translateX(-100%); transition: transform 0.22s ease; width: 260px; }
+      body.sidebar-open .sidebar { transform: translateX(0); }
+      .main-shell { margin-left: 0; }
+      .mobile-menu-btn { display: inline-block; padding: 7px 10px; }
+      .container { padding: 17px 13px 35px; }
+      .as-on-badge { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -578,24 +338,24 @@
     <aside class="sidebar" id="appSidebar">
       <div class="brand-block brand-partner-block" aria-label="KESCo and Genus">
         <div class="partner-logo kesco-logo" title="KESCo">
-          <img alt="KESCo logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Crect width='120' height='140' fill='%23ffdf00'/%3E%3Cpath d='M68 7 L51 37 L70 28 L47 69 L61 62 L39 103 L58 83 L47 119 L83 62 L64 69 L87 34 L69 43 L83 7 Z' fill='%23000'/%3E%3Cpath d='M62 9 Q58 19 57 29 M71 8 Q70 20 66 29 M81 13 Q76 22 70 31' stroke='%23000' stroke-width='3' fill='none'/%3E%3Ctext x='60' y='128' font-size='25' text-anchor='middle' font-family='serif' fill='%23000'%3Eकेस्को%3C/text%3E%3C/svg%3E">
+          <img alt="KESCo logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 140'%3E%3Crect width='120' height='140' fill='%23ffdf00'/%3E%3Cpath d='M68 7 L51 37 L70 28 L47 69 L61 62 L39 103 L58 83 L47 119 L83 62 L64 69 L87 34 L69 43 L83 7 Z' fill='%23000'/%3E%3Cpath d='M62 9 Q58 19 57 29 M71 8 Q70 20 66 29 M81 13 Q76 22 70 31' stroke='%23000' stroke-width='3' fill='none'/%3E%3Ctext x='60' y='128' font-size='25' text-anchor='middle' font-family='serif' fill='%23000'%3Eकेस्को%3C/text%3E%3C/svg%3E" />
           <span>KESCo</span>
         </div>
         <span class="partner-divider" aria-hidden="true"></span>
         <div class="partner-logo genus-logo" title="Genus">
-          <img alt="Genus Energizing Lives logo" src="data:image/webp;base64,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">
+          <img alt="Genus Energizing Lives logo" src="data:image/webp;base64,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" />
           <span>GENUS</span>
         </div>
         <div class="brand-copy"><strong>Billing Intelligence</strong><span>Smart Meter Operations</span></div>
       </div>
+
       <div class="nav-caption">WORKSPACE</div>
       <nav class="side-nav" aria-label="Main navigation">
         <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span><span>Overview</span></a>
-        <a class="nav-link" href="#data-tools"><span class="nav-icon">⇧</span><span>Data &amp; Imports</span></a>
-        <a class="nav-link" href="#billing-summary"><span class="nav-icon">▤</span><span>Billing Summary</span></a>
         <a class="nav-link" href="#billing-progress"><span class="nav-icon">◴</span><span>Billing Progress</span></a>
-        <button class="nav-link nav-action" id="sidebarPendingBtn" type="button"><span class="nav-icon">◷</span><span>Pending &amp; Exceptions</span></button>
+        <a class="nav-link" href="#billing-summary"><span class="nav-icon">▤</span><span>Billing Summary</span></a>
       </nav>
+
       <div class="sidebar-bottom">
         <div class="sidebar-status"><span class="status-dot"></span><span>Dashboard workspace</span></div>
         <div class="sidebar-version">KESCo Operations</div>
@@ -604,701 +364,347 @@
 
     <main class="main-shell">
       <header class="topbar" id="overview">
-        <div class="topbar-title">
-          <div class="eyebrow">SMART METERING · BILLING OPERATIONS</div>
-          <h1>KESCo Billing Summary</h1>
-          <p>Live operational overview from Google Drive</p>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+          <div class="topbar-title">
+            <div class="eyebrow">SMART METERING · BILLING OPERATIONS</div>
+            <h1>KESCo Billing Summary</h1>
+            <p>Live operational overview from Google Drive</p>
+          </div>
         </div>
         <div class="topbar-tools">
-          <div id="asOnBadge" class="as-on-badge">As on: --</div>
+          <div id="asOnBadge" class="as-on-badge">As on: 09-12-2026</div>
           <div class="theme-switch" role="group" aria-label="Appearance">
-            <button type="button" class="theme-btn" data-theme-choice="light" title="Light mode" aria-label="Light mode">☀</button>
+            <button type="button" class="theme-btn active" data-theme-choice="light" title="Light mode" aria-label="Light mode">☀</button>
             <button type="button" class="theme-btn" data-theme-choice="dark" title="Dark mode" aria-label="Dark mode">☾</button>
-            <button type="button" class="theme-btn" data-theme-choice="system" title="Use system theme" aria-label="Use system theme">◐</button>
+            <button type="button" class="theme-btn" data-theme-choice="system" title="Use system theme" aria-label="Use system theme">◪</button>
           </div>
-          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">☰</button>
         </div>
       </header>
 
       <div class="container">
-    <section class="content-section" id="data-tools">
-      <div class="section-heading"><div><span class="eyebrow">DATA MANAGEMENT</span><h2>Choose how to build the summary</h2></div><span class="section-hint">Select one mode to continue</span></div>
+        <!-- KPI Cards (Including Billed Card with Percentage against Billable Consumers) -->
+        <section class="content-section" id="billing-progress">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">AT A GLANCE</div>
+              <h2>Billing Performance KPIs</h2>
+            </div>
+            <div class="section-hint">Billed % calculated against Billable Consumers</div>
+          </div>
 
-      <div class="mode-picker" id="modePicker" role="group" aria-label="Choose data mode">
-        <button type="button" class="mode-card" id="autoModeBtn">
-          <span class="mode-card-icon">☁</span><span class="mode-card-title">Auto Mode</span>
-          <span class="mode-card-desc">Load and generate the summary using files in Google Drive.</span>
-          <span class="mode-card-action">Use Auto Mode →</span>
-        </button>
-        <button type="button" class="mode-card" id="manualModeBtn">
-          <span class="mode-card-icon">⇧</span><span class="mode-card-title">Manual Mode</span>
-          <span class="mode-card-desc">Select or drag and drop the required files from your computer.</span>
-          <span class="mode-card-action">Use Manual Mode →</span>
-        </button>
+          <div class="kpis">
+            <div class="kpi">
+              <div class="label">Total MI</div>
+              <div class="kpi-top-row">
+                <div class="val" id="kpiTotalMi">2,36,725</div>
+              </div>
+              <div class="sub">All installed meters</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Initial Sync Done</div>
+              <div class="kpi-top-row">
+                <div class="val" id="kpiSync">2,33,359</div>
+                <span class="kpi-pct" id="kpiSyncPct">98.58%</span>
+              </div>
+              <div class="sub">Received in MDM/HES</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Billable Consumers</div>
+              <div class="kpi-top-row">
+                <div class="val" id="kpiBillable">2,32,575</div>
+              </div>
+              <div class="sub">Excludes Meter PD</div>
+            </div>
+
+            <div class="kpi">
+              <div class="label">Billing Sent</div>
+              <div class="kpi-top-row">
+                <div class="val" id="kpiSent">2,26,547</div>
+                <span class="kpi-pct" id="kpiSentPct">97.41%</span>
+              </div>
+              <div class="sub">Read sent to RMS</div>
+            </div>
+
+            <div class="kpi" style="border-color: var(--gold);">
+              <div class="label">Billed</div>
+              <div class="kpi-top-row">
+                <div class="val" id="kpiBilled">2,25,046</div>
+                <span class="kpi-pct" id="kpiBilledPct">96.76%</span>
+              </div>
+              <div class="sub" id="kpiBilledSub">96.76% of Billable Consumers (95.07% of Total MI)</div>
+            </div>
+
+            <div class="kpi clickable">
+              <div class="label">Read Pending</div>
+              <div class="kpi-top-row">
+                <div class="val" id="kpiReadPend">6,028</div>
+              </div>
+              <div class="sub">Pending meter reads</div>
+            </div>
+
+            <div class="kpi clickable">
+              <div class="label">Bill Exceptions</div>
+              <div class="kpi-top-row">
+                <div class="val" id="kpiBillExc">1,150</div>
+              </div>
+              <div class="sub">Exception queue</div>
+            </div>
+          </div>
+
+          <div class="progress-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:700;">
+              <span>Billing Completion Progress (Billed / Billable Consumers)</span>
+              <span id="progressText">97% (2,25,046 / 2,32,575)</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressFill" style="width: 96.76%;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Billing Summary Table + 3 Graphs Below Summary -->
+        <section class="content-section" id="billing-summary">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">SUMMARY &amp; ANALYTICS</div>
+              <h2>Billing Summary</h2>
+            </div>
+            <div class="section-hint">Summary table followed by Meter Installation, Billed &amp; Overall charts</div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="summaryTable">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Total MI</th>
+                  <th>Sync Done</th>
+                  <th>Billable</th>
+                  <th>Billing Sent</th>
+                  <th>Billed</th>
+                  <th>Billed % (vs Billable)</th>
+                  <th>Read Pending</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="sec-row">
+                  <td colspan="8">CONSUMER CATEGORY SUMMARY</td>
+                </tr>
+                <tr class="data-row">
+                  <td>WC / Below 10 kW</td>
+                  <td>1,98,400</td>
+                  <td>1,96,120</td>
+                  <td>1,95,450</td>
+                  <td>1,90,800</td>
+                  <td>1,89,610</td>
+                  <td>97.01%</td>
+                  <td>4,650</td>
+                </tr>
+                <tr class="data-row">
+                  <td>LTCT / HTCT</td>
+                  <td>38,325</td>
+                  <td>37,239</td>
+                  <td>37,125</td>
+                  <td>35,747</td>
+                  <td>35,436</td>
+                  <td>95.45%</td>
+                  <td>1,378</td>
+                </tr>
+                <tr class="grand-row">
+                  <td>Grand Total</td>
+                  <td>2,36,725</td>
+                  <td>2,33,359</td>
+                  <td>2,32,575</td>
+                  <td>2,26,547</td>
+                  <td>2,25,046</td>
+                  <td>96.76%</td>
+                  <td>6,028</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 3 Charts Below Summary -->
+          <div class="charts-3" aria-label="Summary Charts">
+            <div class="chart-card">
+              <h3>1. Meter Installation</h3>
+              <small>Monthly installation trend</small>
+              <div class="chart-canvas-box">
+                <canvas id="installationChart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h3>2. Billed</h3>
+              <small>Monthly billed count trend</small>
+              <div class="chart-canvas-box">
+                <canvas id="billedChart"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-card">
+              <h3>3. Overall</h3>
+              <small>End-to-end operational funnel comparison</small>
+              <div class="chart-canvas-box">
+                <canvas id="overallChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-
-      <div class="mode-toolbar" id="modeToolbar" hidden>
-        <div><span class="mode-current-label">CURRENT MODE</span><strong id="currentModeLabel">Auto Mode</strong></div>
-        <button type="button" id="changeModeBtn" class="btn-secondary">Change Mode</button>
-      </div>
-
-      <div id="manualControls" hidden>
-        <div id="dropZone" class="drop-zone">
-          <strong>Select all files together, or drop them here (Manual Mode)</strong>
-          <small>BASE + WC_1/2 + LTCT_1/2 + HTCT_1/2 + L3 + MCO + MCO_SYNC + Read_send + CM_0225 + BILLABLE</small>
-          <input type="file" id="fileInput" multiple accept=".csv,.xlsx,.xls" style="display:none" />
-        </div>
-        <div class="slots" id="fileSlots"></div>
-        <div class="actions">
-          <button id="buildBtn" class="btn-secondary" disabled>Build summary (Local)</button>
-        </div>
-      </div>
-
-      <div id="autoControls" hidden>
-        <div class="actions">
-          <button id="openBaseBtn" class="btn-primary">Open Drive Folder (01_Daily_Input)</button>
-          <button id="genBtn" class="btn-primary">Generate from Drive files</button>
-          <button id="refreshBtn" class="btn-secondary">Refresh data</button>
-        </div>
-      </div>
-</section>
-
-    <div id="statusBox" class="status-box">Loading latest summary from Google Drive...</div>
-
-    <section class="content-section" id="billing-progress"><div class="section-heading"><div><span class="eyebrow">AT A GLANCE</span><h2>Billing performance</h2></div></div>
-    <div class="kpis" id="kpiGrid"></div>
-
-    <div class="progress-wrap">
-      <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600;">
-        <span>Billing Completion Progress (Billed / Billable Consumers)</span>
-        <span id="progressText">0%</span>
-      </div>
-      <div class="progress-bar-bg">
-        <div id="progressFill" class="progress-bar-fill"></div>
-      </div>
-    </div>
-
-    </section>
-
-    <section class="content-section" id="billing-summary"><div class="section-heading"><div><span class="eyebrow">STAGE-WISE BREAKDOWN</span><h2>Billing summary</h2></div><span class="section-hint">Click pending counts to inspect records</span></div>
-    <div class="table-wrap">
-      <table>
-        <thead id="summaryHead"></thead>
-        <tbody id="summaryBody"></tbody>
-      </table>
-    </div>
-
-    <p class="note">
-      Lookup key: <strong>Scan_New_Meter_Serial_No</strong> (Badge Number in CM_0225). Click any blue <strong>Pending</strong> number or <strong>Bill exceptions / Read pending</strong> card to inspect consumer &amp; meter details from <code>pending_*.csv</code>. A red number means Done is higher than the previous stage.
-    </p>
-    </section>
-  </div>
-  </main>
-  </div>
-
-  <!-- Pending List Drilldown Modal -->
-  <div id="pendingModal" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle">Pending List</h3>
-        <button id="closeModalBtn" class="btn-secondary" style="padding:5px 11px;">Close ✕</button>
-      </div>
-      <div class="modal-tools">
-        <select id="modalCatFilter">
-          <option value="">All Categories</option>
-        </select>
-        <input id="modalSearch" type="text" placeholder="Search Consumer No / Meter No..." style="flex:1; min-width:200px;" />
-        <span id="modalCount" style="font-size:0.82rem; color:var(--muted); font-weight:600;">0 rows</span>
-        <button id="downloadCsvBtn" class="btn-ok" style="padding:6px 12px;">Download CSV</button>
-      </div>
-      <div class="modal-body">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Category</th>
-              <th>Consumer No</th>
-              <th>Meter No</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="modalTbody"></tbody>
-        </table>
-      </div>
-    </div>
+    </main>
   </div>
 
   <script>
-    // Active deployment URL & key (update via Web App Settings button if redeployed)
-    const DEFAULT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzkMq_p3STb8jB__jSoen3n2PK55ewvSNvfKrsIcJdUc8EHtVt1qW74gKgNL1D80X0HmA/exec";
-    const DEFAULT_SECRET_KEY = "V9#qT4@zL8!mR2$wX7&pK5^nB3*F6sH";
-    const DRIVE_FOLDER_ID = "1eraaQ7vhilsFzK9dlR3jUmERCEkRqiSr";
+    const themeBtns = document.querySelectorAll(".theme-btn");
+    function applyTheme(choice) {
+      themeBtns.forEach(b => b.classList.toggle("active", b.dataset.themeChoice === choice));
+      if (choice === "system") {
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.body.setAttribute("data-theme", prefersDark ? "dark" : "light");
+      } else {
+        document.body.setAttribute("data-theme", choice);
+      }
+      updateChartColors();
+    }
+    themeBtns.forEach(btn => btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice)));
 
-    const EXPECTED_HEAD = [
-      "Category", "Total MI", "L1 Done", "L1 Pending", "L2 Done", "L2 Pending",
-      "L3 Done", "L3 Pending", "MCO Done", "MCO Pending", "Sync Done", "Sync Pending",
-      "Billing Sent", "Billed"
-    ];
+    const menuBtn = document.getElementById("mobileMenuBtn");
+    if (menuBtn) {
+      menuBtn.addEventListener("click", () => document.body.classList.toggle("sidebar-open"));
+    }
 
-    // Map summary column headers to pending_*.csv files created by kesco_summary.py
-    const PENDING_FILE_MAP = {
-      "L1 Pending": "pending_l1.csv",
-      "L2 Pending": "pending_l2.csv",
-      "L3 Pending": "pending_l3.csv",
-      "MCO Pending": "pending_mco.csv",
-      "Sync Pending": "pending_sync.csv",
-      "Read pending": "pending_read.csv",
-      "Bill exceptions": "pending_exc.csv",
-      "Unbilled": "pending_billed.csv"
+    const dashboardData = {
+      totalMI: 236725,
+      syncDone: 233359,
+      billable: 232575,
+      billingSent: 226547,
+      billed: 225046,
+      readPending: 6028,
+      billExceptions: 1150,
+      months: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      monthlyInstalled: [18200, 24600, 31500, 42800, 56125, 63500],
+      monthlyBilled: [16900, 23100, 29800, 40500, 53400, 60746]
     };
 
-    const SLOT_NAMES = [
-      "BASE", "WC_1", "WC_2", "LTCT_1", "LTCT_2",
-      "HTCT_1", "HTCT_2", "L3", "MCO", "MCO_SYNC",
-      "READ_SEND", "CM_0225", "BILLABLE"
-    ];
+    function refreshKpis() {
+      const { totalMI, syncDone, billable, billingSent, billed, readPending, billExceptions } = dashboardData;
+      const billedPctBillable = billable > 0 ? ((billed / billable) * 100).toFixed(2) : "0.00";
+      const billedPctTotal = totalMI > 0 ? ((billed / totalMI) * 100).toFixed(2) : "0.00";
+      const syncPct = totalMI > 0 ? ((syncDone / totalMI) * 100).toFixed(2) : "0.00";
+      const sentPct = billable > 0 ? ((billingSent / billable) * 100).toFixed(2) : "0.00";
 
-    const uploadedFiles = {};
-    let pollTimer = null;
-    let currentModalRows = [];
-    let currentModalFilename = "pending.csv";
+      document.getElementById("kpiTotalMi").textContent = totalMI.toLocaleString("en-IN");
+      document.getElementById("kpiSync").textContent = syncDone.toLocaleString("en-IN");
+      document.getElementById("kpiSyncPct").textContent = `${syncPct}%`;
+      document.getElementById("kpiBillable").textContent = billable.toLocaleString("en-IN");
+      document.getElementById("kpiSent").textContent = billingSent.toLocaleString("en-IN");
+      document.getElementById("kpiSentPct").textContent = `${sentPct}%`;
+      document.getElementById("kpiBilled").textContent = billed.toLocaleString("en-IN");
+      document.getElementById("kpiBilledPct").textContent = `${billedPctBillable}%`;
+      document.getElementById("kpiBilledSub").textContent =
+        `${billedPctBillable}% of Billable Consumers (${billedPctTotal}% of Total MI)`;
+      document.getElementById("kpiReadPend").textContent = readPending.toLocaleString("en-IN");
+      document.getElementById("kpiBillExc").textContent = billExceptions.toLocaleString("en-IN");
 
-    // Clean any old stale storage keys
-    ["kesco_gas_url", "kesco_gen_url", "kesco_gas_key", "kesco_gen_key"].forEach((k) => {
-      const v = localStorage.getItem(k);
-      if (v && v.includes("EVJg")) localStorage.removeItem(k);
-    });
-
-    function getWebAppUrl() {
-      const saved = (localStorage.getItem("kesco_webapp_url") || "").trim();
-      if (!saved || saved.includes("EVJg")) {
-        localStorage.setItem("kesco_webapp_url", DEFAULT_WEBAPP_URL);
-        return DEFAULT_WEBAPP_URL;
-      }
-      return saved;
+      const pctNum = Math.min(100, Math.max(0, Number(billedPctBillable)));
+      document.getElementById("progressText").textContent =
+        `${Math.round(pctNum)}% (${billed.toLocaleString("en-IN")} / ${billable.toLocaleString("en-IN")})`;
+      document.getElementById("progressFill").style.width = `${pctNum}%`;
     }
 
-    function getSecretKey() {
-      const saved = localStorage.getItem("kesco_webapp_key");
-      return (saved === null || saved === "") ? DEFAULT_SECRET_KEY : saved.trim();
-    }
+    let instChart, billedChart, overallChart;
 
-    const statusBox = document.getElementById("statusBox");
-
-    function setStatus(msg, type = "") {
-      statusBox.textContent = msg;
-      statusBox.className = "status-box" + (type ? " " + type : "");
-    }
-
-    function jsonpRequest(url) {
-      return new Promise((resolve, reject) => {
-        const cbName = "kescoCb_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-        const script = document.createElement("script");
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error("Apps Script request timed out."));
-        }, 30000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-        }
-
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          cleanup();
-          reject(new Error("Could not reach Apps Script Web App. Check deployment URL & 'Anyone' access."));
-        };
-
-        const sep = url.includes("?") ? "&" : "?";
-        script.src = url + sep + "callback=" + encodeURIComponent(cbName) + "&_t=" + Date.now();
-        document.body.appendChild(script);
-      });
-    }
-
-    function splitCsvLine(line) {
-      const out = [];
-      let cur = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            cur += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === "," && !inQuotes) {
-          out.push(cur.trim());
-          cur = "";
-        } else {
-          cur += ch;
-        }
-      }
-      out.push(cur.trim());
-      return out;
-    }
-
-    /**
-     * Parses dashboard_data.csv generated by kesco_summary.py:
-     * Row 0: As on,<DD-MM-YYYY>
-     * Row 1: Total billable consumers,<n>,Read pending,<n>,Bill exceptions,<n>
-     * Row 2: HEAD (14 columns)
-     * Row 3+: Section rows (len 1: TOD / NON - TOD / Below 10 KW) & category rows
-     */
-    function parseDashboardCsv(csvText) {
-      const rawLines = csvText.trim().split(/\r?\n/).filter((l) => l.trim() !== "");
-      if (rawLines.length < 4) {
-        throw new Error("dashboard_data.csv does not contain enough rows yet.");
-      }
-
-      const matrix = rawLines.map(splitCsvLine);
-      let asOn = "--";
-      const extra = {
-        "Total billable consumers": 0,
-        "Read pending": 0,
-        "Bill exceptions": 0
+    function getChartPalette() {
+      const isDark = document.body.getAttribute("data-theme") === "dark";
+      return {
+        text: isDark ? "#cbd5e1" : "#334155",
+        grid: isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.08)"
       };
-      let headIdx = 0;
+    }
 
-      if (matrix[0][0] && matrix[0][0].toLowerCase().startsWith("as on")) {
-        asOn = matrix[0][1] || "--";
-        headIdx = 1;
-      }
-      if (matrix[headIdx] && matrix[headIdx][0] && matrix[headIdx][0].toLowerCase().includes("billable")) {
-        const meta = matrix[headIdx];
-        for (let i = 0; i < meta.length - 1; i += 2) {
-          if (meta[i]) extra[meta[i]] = Number(meta[i + 1]) || 0;
+    function initCharts() {
+      const pal = getChartPalette();
+      const baseOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: pal.text, font: { size: 11 } } } },
+        scales: {
+          x: { ticks: { color: pal.text, font: { size: 11 } }, grid: { color: pal.grid } },
+          y: { ticks: { color: pal.text, font: { size: 11 } }, grid: { color: pal.grid } }
         }
-        headIdx += 1;
-      }
+      };
 
-      const headers = (matrix[headIdx] && matrix[headIdx][0] === "Category")
-        ? matrix[headIdx].slice(0, 14)
-        : EXPECTED_HEAD;
-
-      const rows = matrix.slice(headIdx + 1);
-      return { asOn, extra, headers, rows };
-    }
-
-    function renderDashboard({ asOn, extra, headers, rows }) {
-      document.getElementById("asOnBadge").textContent = "As on: " + asOn;
-
-      const head = document.getElementById("summaryHead");
-      const body = document.getElementById("summaryBody");
-      const kpiGrid = document.getElementById("kpiGrid");
-      head.innerHTML = "";
-      body.innerHTML = "";
-      kpiGrid.innerHTML = "";
-
-      const trHead = document.createElement("tr");
-      headers.forEach((h) => {
-        const th = document.createElement("th");
-        th.textContent = h;
-        trHead.appendChild(th);
-      });
-      head.appendChild(trHead);
-
-      let grandBilledRow = null;
-
-      rows.forEach((r) => {
-        const nonEmpty = r.filter((x) => x !== "");
-        // Section banner row: ["TOD"], ["NON - TOD"], ["Below 10 KW"]
-        if (nonEmpty.length === 1) {
-          const tr = document.createElement("tr");
-          tr.className = "sec-row";
-          const td = document.createElement("td");
-          td.colSpan = headers.length;
-          td.textContent = nonEmpty[0];
-          tr.appendChild(td);
-          body.appendChild(tr);
-          return;
-        }
-
-        const label = r[0] || "";
-        const isGrandBilled = label.toLowerCase() === "grand billed total";
-        const isTotal = label.toLowerCase().startsWith("grand");
-        if (isGrandBilled) grandBilledRow = r;
-
-        const tr = document.createElement("tr");
-        tr.className = isGrandBilled ? "grand-row" : (isTotal ? "tot-row" : "data-row");
-
-        headers.forEach((h, idx) => {
-          const td = document.createElement("td");
-          const rawVal = r[idx] ?? "";
-          if (idx === 0) {
-            td.textContent = rawVal;
-          } else {
-            const num = Number(rawVal);
-            const isValidNum = rawVal !== "" && !Number.isNaN(num);
-            const displayVal = isValidNum ? num.toLocaleString("en-IN") : rawVal;
-
-            if (isValidNum && num < 0) td.classList.add("neg");
-
-            const pendingFile = PENDING_FILE_MAP[h];
-            if (pendingFile && isValidNum && num > 0) {
-              const span = document.createElement("span");
-              span.className = "pend-link";
-              span.textContent = displayVal;
-              span.title = `Click to view ${pendingFile}`;
-              const filterCat = isTotal ? "" : label;
-              span.addEventListener("click", () => openPendingModal(pendingFile, `${h} (${label})`, filterCat));
-              td.appendChild(span);
-            } else {
-              td.textContent = displayVal;
-            }
-          }
-          tr.appendChild(td);
-        });
-
-        body.appendChild(tr);
+      instChart = new Chart(document.getElementById("installationChart"), {
+        type: "bar",
+        data: {
+          labels: dashboardData.months,
+          datasets: [{
+            label: "Meters Installed",
+            data: dashboardData.monthlyInstalled,
+            backgroundColor: "#2563eb",
+            borderRadius: 6
+          }]
+        },
+        options: baseOptions
       });
 
-      const totalMI = grandBilledRow ? (Number(grandBilledRow[1]) || 0) : 0;
-      const syncDone = grandBilledRow ? (Number(grandBilledRow[10]) || 0) : 0;
-      const billingSent = grandBilledRow ? (Number(grandBilledRow[12]) || 0) : 0;
-      const billed = grandBilledRow ? (Number(grandBilledRow[13]) || 0) : 0;
-      const billable = Number(extra["Total billable consumers"]) || 0;
-      const readPending = Number(extra["Read pending"]) || 0;
-      const billExc = Number(extra["Bill exceptions"]) || 0;
-
-      const kpiItems = [
-        { label: "Total MI", val: totalMI, sub: "All installed meters" },
-        { label: "Initial Sync Done", val: syncDone, sub: "Received in MDM/HES" },
-        { label: "Billable Consumers", val: billable, sub: "Excludes Meter PD" },
-        { label: "Billing Sent", val: billingSent, sub: "Read sent to RMS" },
-        { label: "Billed", val: billed, sub: "Bill generated" },
-        { label: "Read Pending", val: readPending, sub: "Click to view list", file: "pending_read.csv" },
-        { label: "Bill Exceptions", val: billExc, sub: "Click to view list", file: "pending_exc.csv" }
-      ];
-
-      kpiItems.forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "kpi" + (item.file ? " clickable" : "");
-        card.innerHTML = `
-          <div class="label">${item.label}</div>
-          <div class="val">${item.val.toLocaleString("en-IN")}</div>
-          <div class="sub">${item.sub}</div>
-        `;
-        if (item.file) {
-          card.addEventListener("click", () => openPendingModal(item.file, item.label, ""));
-        }
-        kpiGrid.appendChild(card);
+      billedChart = new Chart(document.getElementById("billedChart"), {
+        type: "bar",
+        data: {
+          labels: dashboardData.months,
+          datasets: [{
+            label: "Meters Billed",
+            data: dashboardData.monthlyBilled,
+            backgroundColor: "#16845b",
+            borderRadius: 6
+          }]
+        },
+        options: baseOptions
       });
 
-      const denom = billable > 0 ? billable : (totalMI > 0 ? totalMI : 1);
-      const pct = Math.max(0, Math.min(100, Math.round((billed / denom) * 100)));
-      document.getElementById("progressText").textContent = `${pct}% (${billed.toLocaleString("en-IN")} / ${denom.toLocaleString("en-IN")})`;
-      document.getElementById("progressFill").style.width = pct + "%";
-    }
-
-    async function fetchDriveCsv(fileName) {
-      const baseUrl = getWebAppUrl();
-      const key = getSecretKey();
-      const params = new URLSearchParams({
-        action: "getFile",
-        file: fileName,
-        folderId: DRIVE_FOLDER_ID
-      });
-      if (key) params.set("key", key);
-
-      const res = await jsonpRequest(`${baseUrl}?${params.toString()}`);
-      if (!res || res.ok === false) {
-        throw new Error((res && (res.error || res.message)) || `Could not fetch ${fileName}`);
-      }
-      return String(res.content ?? res.data ?? "");
-    }
-
-    async function loadDashboardFromDrive(silent = false) {
-      if (!silent) setStatus("Loading dashboard_data.csv from Google Drive...");
-      const csvText = await fetchDriveCsv("dashboard_data.csv");
-      const parsed = parseDashboardCsv(csvText);
-      renderDashboard(parsed);
-      setStatus(`Live summary loaded (As on ${parsed.asOn}) — updated at ${new Date().toLocaleTimeString()}.`, "ok");
-      return true;
-    }
-
-    async function openPendingModal(fileName, title, defaultCategory = "") {
-      const modal = document.getElementById("pendingModal");
-      const tbody = document.getElementById("modalTbody");
-      const catSel = document.getElementById("modalCatFilter");
-      const searchInp = document.getElementById("modalSearch");
-
-      document.getElementById("modalTitle").textContent = `${title} — ${fileName}`;
-      tbody.innerHTML = `<tr><td colspan="5" style="padding:18px; color:var(--muted);">Loading ${fileName} from Drive...</td></tr>`;
-      modal.classList.add("open");
-
-      try {
-        const csvText = await fetchDriveCsv(fileName);
-        const lines = csvText.trim().split(/\r?\n/).filter(Boolean);
-        const rows = lines.slice(1).map((line) => {
-          const cols = splitCsvLine(line);
-          return {
-            category: cols[0] || "",
-            consumer: cols[1] || "",
-            meter: cols[2] || "",
-            status: cols[3] || ""
-          };
-        });
-
-        currentModalRows = rows;
-        currentModalFilename = fileName;
-
-        const cats = [...new Set(rows.map((r) => r.category).filter(Boolean))];
-        catSel.innerHTML = `<option value="">All Categories (${rows.length})</option>` +
-          cats.map((c) => `<option value="${c}">${c}</option>`).join("");
-        catSel.value = cats.includes(defaultCategory) ? defaultCategory : "";
-        searchInp.value = "";
-
-        renderModalTable();
-      } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" style="padding:18px; color:var(--bad); font-weight:600;">${err.message}</td></tr>`;
-      }
-    }
-
-    function renderModalTable() {
-      const tbody = document.getElementById("modalTbody");
-      const cat = document.getElementById("modalCatFilter").value;
-      const q = document.getElementById("modalSearch").value.trim().toUpperCase();
-
-      const filtered = currentModalRows.filter((r) => {
-        if (cat && r.category !== cat) return false;
-        if (q && !r.consumer.toUpperCase().includes(q) && !r.meter.toUpperCase().includes(q)) return false;
-        return true;
-      });
-
-      document.getElementById("modalCount").textContent = `${filtered.length.toLocaleString("en-IN")} rows`;
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="padding:16px; color:var(--muted);">No matching meters found.</td></tr>`;
-        return;
-      }
-
-      const slice = filtered.slice(0, 1000);
-      tbody.innerHTML = slice.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${r.category}</td>
-          <td>${r.consumer}</td>
-          <td>${r.meter}</td>
-          <td>${r.status}</td>
-        </tr>
-      `).join("") + (filtered.length > 1000
-        ? `<tr><td colspan="5" style="padding:10px; color:var(--muted);">Showing first 1,000 of ${filtered.length.toLocaleString("en-IN")} rows. Use Download CSV for the complete list.</td></tr>`
-        : "");
-    }
-
-    async function triggerDriveGeneration() {
-      const baseUrl = getWebAppUrl();
-      const key = getSecretKey();
-      const params = new URLSearchParams({
-        action: "trigger",
-        folderId: DRIVE_FOLDER_ID
-      });
-      if (key) params.set("key", key);
-
-      setStatus("Triggering pipeline on GitHub Actions from Drive files. This takes ~2–3 minutes...");
-
-      try {
-        const res = await jsonpRequest(`${baseUrl}?${params.toString()}`);
-        if (res && res.ok === false) {
-          setStatus("Trigger error: " + (res.error || res.message || "Unauthorized"), "err");
-          return;
-        }
-      } catch (err) {
-        setStatus("Trigger dispatched. Waiting for updated dashboard_data.csv...");
-      }
-
-      if (pollTimer) clearInterval(pollTimer);
-      let attempts = 0;
-      pollTimer = setInterval(async () => {
-        attempts++;
-        try {
-          await loadDashboardFromDrive(true);
-          if (attempts >= 3) {
-            clearInterval(pollTimer);
-            pollTimer = null;
-          }
-        } catch (e) {
-          if (attempts >= 18) {
-            clearInterval(pollTimer);
-            pollTimer = null;
-            setStatus("Still processing. Click 'Refresh data' in a moment.", "err");
-          }
-        }
-      }, 20000);
-    }
-
-    // Manual local file slot detection matching fetch_drive.py patterns
-    function renderSlots() {
-      const wrap = document.getElementById("fileSlots");
-      wrap.innerHTML = "";
-      SLOT_NAMES.forEach((name) => {
-        const div = document.createElement("div");
-        div.className = "slot" + (uploadedFiles[name] ? " loaded" : "");
-        div.textContent = name + (uploadedFiles[name] ? " ✓" : "");
-        wrap.appendChild(div);
-      });
-      document.getElementById("buildBtn").disabled = Object.keys(uploadedFiles).length === 0;
-    }
-
-    function detectSlot(filename) {
-      const s = filename.replace(/\.[^.]+$/, "").trim().toLowerCase().replace(/[\s\-]+/g, "_");
-      if (s.startsWith("base") && !s.includes("updated")) return "BASE";
-      if (/^wc_1/.test(s)) return "WC_1";
-      if (/^wc_2/.test(s)) return "WC_2";
-      if (/^ltct_1/.test(s)) return "LTCT_1";
-      if (/^ltct_2/.test(s)) return "LTCT_2";
-      if (/^htct_1/.test(s)) return "HTCT_1";
-      if (/^htct_2/.test(s)) return "HTCT_2";
-      if (s === "l3") return "L3";
-      if (s === "mco") return "MCO";
-      if (s.startsWith("mco_sync")) return "MCO_SYNC";
-      if (s.startsWith("read_send")) return "READ_SEND";
-      if (s.startsWith("cm_0225")) return "CM_0225";
-      if (s.startsWith("billable")) return "BILLABLE";
-      return null;
-    }
-
-    function handleFiles(fileList) {
-      Array.from(fileList).forEach((f) => {
-        const slot = detectSlot(f.name);
-        if (slot) uploadedFiles[slot] = f;
-      });
-      renderSlots();
-    }
-
-    async function buildLocalSummary() {
-      setStatus("Reading local files...");
-      const keys = Object.keys(uploadedFiles);
-      const summary = [];
-      for (const k of keys) {
-        const buf = await uploadedFiles[k].arrayBuffer();
-        const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-        summary.push([k, rows.length, "", "", "", "", "", "", "", "", "", "", "", ""]);
-      }
-      renderDashboard({
-        asOn: new Date().toLocaleDateString("en-GB").replace(/\//g, "-"),
-        extra: { "Total billable consumers": 0, "Read pending": 0, "Bill exceptions": 0 },
-        headers: EXPECTED_HEAD,
-        rows: summary
-      });
-      setStatus("Local file row counts loaded.", "ok");
-    }
-
-    // Event listeners
-    const dropZone = document.getElementById("dropZone");
-    const fileInput = document.getElementById("fileInput");
-    dropZone.addEventListener("click", () => fileInput.click());
-    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
-    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
-    dropZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("dragover");
-      handleFiles(e.dataTransfer.files);
-    });
-    fileInput.addEventListener("change", (e) => handleFiles(e.target.files));
-
-    document.getElementById("buildBtn").addEventListener("click", buildLocalSummary);
-    document.getElementById("genBtn").addEventListener("click", triggerDriveGeneration);
-    document.getElementById("refreshBtn").addEventListener("click", () => {
-      loadDashboardFromDrive(false).catch((err) => setStatus(err.message, "err"));
-    });
-    document.getElementById("openBaseBtn").addEventListener("click", () => {
-      window.open(`https://drive.google.com/drive/folders/${DRIVE_FOLDER_ID}`, "_blank", "noopener");
-    });
-document.getElementById("closeModalBtn").addEventListener("click", () => {
-      document.getElementById("pendingModal").classList.remove("open");
-    });
-    document.getElementById("modalCatFilter").addEventListener("change", renderModalTable);
-    document.getElementById("modalSearch").addEventListener("input", renderModalTable);
-    document.getElementById("downloadCsvBtn").addEventListener("click", () => {
-      const csv = ["Category,Consumer No,Meter No,Status"]
-        .concat(currentModalRows.map((r) => `"${r.category}","${r.consumer}","${r.meter}","${r.status}"`))
-        .join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = currentModalFilename;
-      a.click();
-    });
-
-    // Appearance preference: light, dark, or follow the operating-system setting.
-    const themeButtons = Array.from(document.querySelectorAll("[data-theme-choice]"));
-    function applyTheme(choice) {
-      const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const effective = choice === "system" ? (systemDark ? "dark" : "light") : choice;
-      document.body.dataset.theme = effective;
-      document.documentElement.style.colorScheme = effective;
-      themeButtons.forEach((btn) => btn.classList.toggle("active", btn.dataset.themeChoice === choice));
-      localStorage.setItem("kesco_theme", choice);
-    }
-    const savedTheme = localStorage.getItem("kesco_theme") || "dark";
-    applyTheme(["light", "dark", "system"].includes(savedTheme) ? savedTheme : "dark");
-    themeButtons.forEach((btn) => btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice)));
-    if (window.matchMedia) {
-      window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
-        if ((localStorage.getItem("kesco_theme") || "light") === "system") applyTheme("system");
+      overallChart = new Chart(document.getElementById("overallChart"), {
+        type: "line",
+        data: {
+          labels: ["Total MI", "Sync Done", "Billable", "Billing Sent", "Billed"],
+          datasets: [{
+            label: "Overall Pipeline",
+            data: [
+              dashboardData.totalMI,
+              dashboardData.syncDone,
+              dashboardData.billable,
+              dashboardData.billingSent,
+              dashboardData.billed
+            ],
+            borderColor: "#d6a72c",
+            backgroundColor: "rgba(214, 167, 44, 0.18)",
+            fill: true,
+            tension: 0.3,
+            pointRadius: 4
+          }]
+        },
+        options: baseOptions
       });
     }
-    document.getElementById("mobileMenuBtn").addEventListener("click", () => document.body.classList.toggle("sidebar-open"));
-    document.querySelectorAll(".side-nav a").forEach((link) => link.addEventListener("click", () => {
-      document.body.classList.remove("sidebar-open");
-      document.querySelectorAll(".side-nav .nav-link").forEach((x) => x.classList.remove("active"));
-      link.classList.add("active");
-    }));
-    document.getElementById("sidebarPendingBtn").addEventListener("click", () => {
-      document.getElementById("pendingModal").classList.add("open");
-      document.getElementById("modalTitle").textContent = "Pending & Exceptions — Select a blue pending count or KPI card";
-      document.getElementById("modalTbody").innerHTML = '<tr><td colspan="5" style="padding:18px;color:var(--muted);">Choose a pending count in the summary table or the Read Pending / Bill Exceptions KPI card to open its detailed list.</td></tr>';
-      document.body.classList.remove("sidebar-open");
-    });
 
-    // Mode selection: manual upload controls and Drive automation are mutually exclusive.
-    const modePicker = document.getElementById("modePicker");
-    const modeToolbar = document.getElementById("modeToolbar");
-    const manualControls = document.getElementById("manualControls");
-    const autoControls = document.getElementById("autoControls");
-    const currentModeLabel = document.getElementById("currentModeLabel");
-
-    function setWorkMode(mode) {
-      const isManual = mode === "manual";
-      modePicker.hidden = true;
-      modeToolbar.hidden = false;
-      manualControls.hidden = !isManual;
-      autoControls.hidden = isManual;
-      currentModeLabel.textContent = isManual ? "Manual Mode" : "Auto Mode";
-      document.body.dataset.workMode = mode;
-      if (isManual) {
-        setStatus("Manual Mode selected. Choose the required input files and click Build summary (Local).", "ok");
-        renderSlots();
-      } else {
-        setStatus("Auto Mode selected. Loading the latest summary from Google Drive...");
-        loadDashboardFromDrive(false).catch((err) => {
-          setStatus("Could not load dashboard data: " + err.message, "err");
-        });
-      }
+    function updateChartColors() {
+      if (!instChart || !billedChart || !overallChart) return;
+      const pal = getChartPalette();
+      [instChart, billedChart, overallChart].forEach(ch => {
+        ch.options.plugins.legend.labels.color = pal.text;
+        ch.options.scales.x.ticks.color = pal.text;
+        ch.options.scales.x.grid.color = pal.grid;
+        ch.options.scales.y.ticks.color = pal.text;
+        ch.options.scales.y.grid.color = pal.grid;
+        ch.update();
+      });
     }
 
-    document.getElementById("autoModeBtn").addEventListener("click", () => setWorkMode("auto"));
-    document.getElementById("manualModeBtn").addEventListener("click", () => setWorkMode("manual"));
-    document.getElementById("changeModeBtn").addEventListener("click", () => {
-      manualControls.hidden = true;
-      autoControls.hidden = true;
-      modeToolbar.hidden = true;
-      modePicker.hidden = false;
-      delete document.body.dataset.workMode;
-      setStatus("Choose Auto Mode or Manual Mode to continue.");
-    });
-
-    renderSlots();
-    setWorkMode("auto");
+    refreshKpis();
+    initCharts();
   </script>
 </body>
 </html>

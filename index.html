@@ -659,17 +659,9 @@
           <button id="openBaseBtn" class="btn-primary">Open Drive Folder (01_Daily_Input)</button>
           <button id="genBtn" class="btn-primary">Generate from Drive files</button>
           <button id="refreshBtn" class="btn-secondary">Refresh data</button>
-          <button id="configBtn" class="btn-secondary">Web App Settings</button>
         </div>
       </div>
-
-    <div id="setupBar" class="setup-bar">
-      <input id="gasUrlInput" type="text" placeholder="Apps Script Web App URL (.../exec)" />
-      <input id="gasKeyInput" type="password" placeholder="APPS_SCRIPT_KEY" />
-      <button id="saveConfigBtn" class="btn-primary">Save</button>
-    </div>
-
-    </section>
+</section>
 
     <div id="statusBox" class="status-box">Loading latest summary from Google Drive...</div>
 
@@ -792,9 +784,6 @@
     }
 
     const statusBox = document.getElementById("statusBox");
-    const setupBar = document.getElementById("setupBar");
-    const gasUrlInput = document.getElementById("gasUrlInput");
-    const gasKeyInput = document.getElementById("gasKeyInput");
 
     function setStatus(msg, type = "") {
       statusBox.textContent = msg;
@@ -1224,27 +1213,7 @@
     document.getElementById("openBaseBtn").addEventListener("click", () => {
       window.open(`https://drive.google.com/drive/folders/${DRIVE_FOLDER_ID}`, "_blank", "noopener");
     });
-
-    document.getElementById("configBtn").addEventListener("click", () => {
-      gasUrlInput.value = getWebAppUrl();
-      gasKeyInput.value = getSecretKey();
-      setupBar.classList.toggle("show");
-    });
-
-    document.getElementById("saveConfigBtn").addEventListener("click", () => {
-      const urlVal = gasUrlInput.value.trim();
-      const keyVal = gasKeyInput.value.trim();
-      if (!urlVal.startsWith("https://script.google.com/")) {
-        setStatus("Enter a valid Google Apps Script /exec URL.", "err");
-        return;
-      }
-      localStorage.setItem("kesco_webapp_url", urlVal);
-      localStorage.setItem("kesco_webapp_key", keyVal);
-      setupBar.classList.remove("show");
-      setStatus("Web App settings saved.", "ok");
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
+document.getElementById("closeModalBtn").addEventListener("click", () => {
       document.getElementById("pendingModal").classList.remove("open");
     });
     document.getElementById("modalCatFilter").addEventListener("change", renderModalTable);
@@ -1329,7 +1298,7 @@
     });
 
     renderSlots();
-    setStatus("Choose Auto Mode to load data from Google Drive, or Manual Mode to upload files from your computer.");
+    setWorkMode("auto");
   </script>
 </body>
 </html>
